@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HoGiah</title>
+
+  <!-- Mobile Home Screen / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HoGiah" />
+  <meta name="theme-color" content="#070B14" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: {
+        sans: ['"Microsoft JhengHei"', '"微軟正黑體"', '"Noto Sans TC"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'] } } }
+    };
+  </script>
+
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    main, header > div { min-width: 0; }
+    main > section { max-width: 100%; }
+    body {
+      background-color: #070B14; color: #F1F5F9;
+      font-family: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070B14; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(11, 18, 33, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    input, select, textarea { box-sizing: border-box; max-width: 100%; }
+    input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 42px; -webkit-appearance: none; appearance: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(0.8); cursor: pointer; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform .2s; }
+    .app-dock-item { position: relative; transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .app-dock-item.is-active { transform: translateY(-2px); }
+    .app-dock-item.is-active .dock-icon-shell {
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.38), inset 0 0 0 1px rgba(34, 211, 238, 0.55);
+      border-color: rgba(34, 211, 238, 0.7);
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.24), rgba(15, 23, 42, 0.95));
+    }
+    .app-dock-item.is-active .dock-label { color: #38BDF8; font-weight: 800; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-sky-500 selection:text-white">
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-sky-500/40 text-slate-100 text-sm font-medium shadow-2xl flex items-center gap-2 backdrop-blur-md">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
+      <span id="toast-message">完成</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#070B14]/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0B1B33] to-[#0A1628] border border-cyan-400/60 flex items-center justify-center shadow-[0_0_14px_rgba(34,211,238,0.35),inset_0_0_10px_rgba(14,165,233,0.25)] shrink-0">
+          <svg viewBox="0 0 48 48" class="w-7 h-7" aria-hidden="true">
+            <path d="M14 12 V36 M34 12 V36 M14 24 H34" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="34.5" cy="34.5" r="9" fill="#FBBF24" stroke="#0B1B33" stroke-width="2"/>
+            <text x="34.5" y="39.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#0B1B33">$</text>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-lg font-black tracking-tight text-white">HoGiah</h1>
+          <span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-mono font-bold text-sky-300 tracking-wider">MONEY</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openSettings()" title="設定" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="hardReload()" title="重新整理" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-5">
+
+    <!-- ===================== U-chinn ===================== -->
+    <section id="view-uchinn" class="space-y-4">
+      <div class="glass-card rounded-2xl p-4 border border-sky-500/25 space-y-3">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="shiftMonth(-1)" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          <select id="month-select" onchange="selectMonth(this.value)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-500"></select>
+          <button type="button" onclick="shiftMonth(1)" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          <button type="button" onclick="goCurrentMonth()" class="px-3 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold shrink-0">本月</button>
+        </div>
+        <div id="kpi-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div id="calendar-card" class="glass-card rounded-2xl p-4 space-y-3"></div>
+      <div id="u-sections" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== Ho-giah ===================== -->
+    <section id="view-project" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-4 border border-sky-500/25">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-sky-400"><i data-lucide="clipboard-list" class="w-6 h-6"></i></div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Project 還款專案</h2>
+            <p class="text-xs text-slate-400">設定目標金額，記錄每次還款，自動計算進度</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">目標金額合計</div><div id="hg-kpi-target" class="text-lg font-mono font-bold text-amber-400 mt-1">$0</div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">已還款金額</div><div id="hg-kpi-paid" class="text-lg font-mono font-bold text-sky-400 mt-1">$0</div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">尚餘金額</div><div id="hg-kpi-left" class="text-lg font-mono font-bold text-emerald-400 mt-1">$0</div></div>
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">整體還款進度</div><div id="hg-kpi-pct" class="text-lg font-mono font-bold text-white mt-1">0%</div></div>
+        </div>
+      </div>
+
+      <!-- 新增專案 -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="hg-form-title" class="text-base font-bold text-white">新增還款專案</h3>
+          <button type="button" id="hg-cancel-btn" onclick="cancelEditProject()" class="hidden text-xs px-3 py-1 rounded-lg bg-slate-800 text-slate-300">取消編輯</button>
+        </div>
+        <form id="hg-form" onsubmit="submitProject(event)" class="space-y-3">
+          <input type="hidden" id="hg-edit-id" value="" />
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300 col-span-2">專案名稱 <span class="text-rose-400">*</span><input type="text" id="hg-name" maxlength="30" placeholder="例如：信貸、學貸、車貸" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">目標金額 <span class="text-rose-400">*</span><input type="number" inputmode="decimal" id="hg-target" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">已還款金額<input type="number" inputmode="decimal" id="hg-saved" placeholder="預設 0" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300 col-span-2">預計完成日期（選填）<input type="date" id="hg-deadline" class="mt-1 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+          </div>
+          <button type="submit" id="hg-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/25">新增專案</button>
+        </form>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-bold text-white">專案清單與還款進度</h3>
+          <button type="button" onclick="openDone()" id="hg-done-btn" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold">✅ 已完成 (0)</button>
+        </div>
+        <div class="text-[11px] text-slate-400 px-1">← 往左滑可標記完成；點框內可查看 / 新增 / 修改還款紀錄</div>
+        <div id="hg-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================== Ho-giah 財務計畫 ===================== -->
+    <section id="view-hogiah" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-4 border border-sky-500/25">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-sky-400"><i data-lucide="target" class="w-6 h-6"></i></div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Ho-giah 財務計畫</h2>
+            <p class="text-xs text-slate-400">每月每年總覽、緊急預備金與各種存錢計畫</p>
+          </div>
+        </div>
+        <div id="hg-years" class="flex flex-wrap gap-2"></div>
+        <div id="hg-overview" class="space-y-3"></div>
+      </div>
+
+      <!-- 緊急預備金 -->
+      <div class="glass-card rounded-2xl p-5 space-y-3 border border-emerald-500/25">
+        <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i> 緊急預備金計畫</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="block text-[11px] text-slate-400">目標金額<input type="number" inputmode="decimal" id="em-target" onchange="saveEmergency()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none" /></label>
+          <label class="block text-[11px] text-slate-400">目前已存<input type="number" inputmode="decimal" id="em-current" onchange="saveEmergency()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none" /></label>
+          <label class="block text-[11px] text-slate-400">每月存入<input type="number" inputmode="decimal" id="em-monthly" onchange="saveEmergency()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none" /></label>
+        </div>
+        <div id="em-result" class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-sm space-y-2"></div>
+      </div>
+
+      <!-- 其他計畫 -->
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="pl-form-title" class="text-base font-bold text-white">新增計畫</h3>
+          <button type="button" id="pl-cancel-btn" onclick="cancelEditPlan()" class="hidden text-xs px-3 py-1 rounded-lg bg-slate-800 text-slate-300">取消編輯</button>
+        </div>
+        <form onsubmit="submitPlan(event)" class="space-y-3">
+          <input type="hidden" id="pl-edit-id" value="" />
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300 col-span-2">計畫名稱 <span class="text-rose-400">*</span><input type="text" id="pl-name" maxlength="30" placeholder="例如：買房頭期款、出國旅行、進修" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">目標金額 <span class="text-rose-400">*</span><input type="number" inputmode="decimal" id="pl-target" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">目前已存<input type="number" inputmode="decimal" id="pl-current" placeholder="預設 0" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">每月存入<input type="number" inputmode="decimal" id="pl-monthly" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">希望達標日期（選填）<input type="date" id="pl-deadline" class="mt-1 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+          </div>
+          <button type="submit" id="pl-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">新增計畫</button>
+        </form>
+      </div>
+      <div id="pl-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================== hay-gwan 願望清單 ===================== -->
+    <section id="view-wish" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-3 border border-sky-500/25">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300"><i data-lucide="gift" class="w-6 h-6"></i></div>
+          <div>
+            <h2 class="text-lg font-bold text-white">hay-gwan 願望清單</h2>
+            <p class="text-xs text-slate-400">連結 U-chinn 的各項餘額，存到才能買 🔒</p>
+          </div>
+        </div>
+        <form onsubmit="submitWish(event)" class="space-y-3">
+          <input type="hidden" id="wish-edit-id" value="" />
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300 col-span-2">想要的東西 <span class="text-rose-400">*</span><input type="text" id="wish-name" maxlength="40" placeholder="例如：iPad、日本旅行" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">金額 <span class="text-rose-400">*</span><input type="number" inputmode="decimal" id="wish-price" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">用哪一項存的錢買
+              <select id="wish-source" onchange="toggleManualSaved()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"></select>
+            </label>
+            <label id="wish-manual-wrap" class="hidden block text-xs text-slate-300 col-span-2">目前已存金額（手動）<input type="number" inputmode="decimal" id="wish-manual" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300 col-span-2">備註（選填）<input type="text" id="wish-note" maxlength="40" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" id="wish-submit-btn" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">加入願望清單</button>
+            <button type="button" id="wish-cancel-btn" onclick="cancelEditWish()" class="hidden px-4 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button>
+          </div>
+        </form>
+      </div>
+      <div id="wish-list" class="space-y-3"></div>
+      <div id="wish-done" class="space-y-2"></div>
+    </section>
+
+    <!-- ===================== Tau-tsu 投資 ===================== -->
+    <section id="view-invest" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-4 border border-sky-500/25">
+        <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-300"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Tau-tsu 投資</h2>
+            <p class="text-xs text-slate-400">基金、股票的投入成本與目前市值（手動更新）</p>
+          </div>
+        </div>
+        <div id="inv-kpi" class="grid grid-cols-2 gap-2.5"></div>
+        <div id="inv-alloc"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="inv-form-title" class="text-base font-bold text-white">新增投資項目</h3>
+          <button type="button" id="inv-cancel-btn" onclick="cancelEditInvest()" class="hidden text-xs px-3 py-1 rounded-lg bg-slate-800 text-slate-300">取消編輯</button>
+        </div>
+        <form onsubmit="submitInvest(event)" class="space-y-3">
+          <input type="hidden" id="inv-edit-id" value="" />
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300">類型
+              <select id="inv-type" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+                <option value="基金">基金</option><option value="股票">股票</option><option value="其他">其他</option>
+              </select>
+            </label>
+            <label class="block text-xs text-slate-300">名稱 / 代號 <span class="text-rose-400">*</span><input type="text" id="inv-name" maxlength="30" placeholder="例如：0050、台積電" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">累計投入成本 <span class="text-rose-400">*</span><input type="number" inputmode="decimal" id="inv-cost" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+            <label class="block text-xs text-slate-300">目前市值<input type="number" inputmode="decimal" id="inv-value" placeholder="不填就等於成本" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+          </div>
+          <button type="submit" id="inv-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">新增投資項目</button>
+        </form>
+      </div>
+      <div id="inv-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Dock -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#070B14]/92 backdrop-blur-xl border-t border-slate-800/90 pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-xl mx-auto px-2 py-1.5 grid grid-cols-6 gap-0.5">
+      <button type="button" onclick="switchTab('uchinn')" id="nav-uchinn" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="calendar-days" class="w-5 h-5 text-sky-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">U-chinn</span>
+      </button>
+      <button type="button" onclick="switchTab('hogiah')" id="nav-hogiah" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="target" class="w-5 h-5 text-sky-300"></i></span>
+        <span class="dock-label text-[10px] font-medium mt-1 text-slate-400">Ho-giah</span>
+      </button>
+      <button type="button" onclick="switchTab('project')" id="nav-project" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="clipboard-list" class="w-5 h-5 text-sky-300"></i></span>
+        <span class="dock-label text-[10px] font-medium mt-1 text-slate-400">Project</span>
+      </button>
+      <a href="#" id="nav-sheet" target="_blank" rel="noopener" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="table-2" class="w-5 h-5 text-emerald-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">Sheet</span>
+      </a>
+      <button type="button" onclick="switchTab('wish')" id="nav-wish" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="gift" class="w-5 h-5 text-amber-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">hay-gwan</span>
+      </button>
+      <button type="button" onclick="switchTab('invest')" id="nav-invest" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="trending-up" class="w-5 h-5 text-sky-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">Tau-tsu</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 space-y-4 border border-sky-500/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white">⚙️ 設定</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">所有資料都由你自己輸入，只存在這支手機</p>
+        </div>
+        <button type="button" onclick="closeSettings()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <label class="block text-xs text-slate-300">底部「Sheet」按鈕要開啟的試算表（網址或 ID）
+        <input type="text" id="set-sheet" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none" />
+      </label>
+      <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold">儲存</button>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <div class="text-xs font-bold text-white">每月固定帶入的項目</div>
+        <div id="rec-tpl-list" class="space-y-1.5"></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <div class="text-xs font-bold text-white">銀行與現金帳戶</div>
+        <button type="button" onclick="seedAccounts()" class="w-full py-2 rounded-xl bg-slate-900 border border-dashed border-slate-600 text-slate-300 text-[11px]">補齊 UChinn 的銀行與現金（富邦、台新、遠東、中信、元大、Bankee、New bank）</button>
+        <div class="text-[11px] text-slate-400">分配、花費、餘額都可以選這些帳戶。「現金」類帳戶分配的金額，會直接當作全部花掉。</div>
+        <div id="acc-list" class="space-y-1.5"></div>
+        <div class="grid grid-cols-[1fr_auto_auto] gap-2">
+          <input type="text" id="acc-name" maxlength="20" placeholder="帳戶名稱（例如：台新）" class="min-w-0 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+          <select id="acc-kind" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white focus:outline-none"><option value="bank">銀行</option><option value="cash">現金</option></select>
+          <button type="button" onclick="addAccountFromSettings()" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">新增</button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <div class="text-[11px] text-slate-400">紀錄、願望清單、投資、專案只存在這支手機，建議偶爾備份：</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportData()" class="py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold">匯出備份</button>
+          <label class="py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold text-center cursor-pointer">匯入備份<input type="file" accept=".json,application/json" class="hidden" onchange="importData(this)" /></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增 / 修改紀錄 Modal -->
+  <div id="rec-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 id="rec-title" class="text-base font-bold text-white">新增紀錄</h3>
+        <button type="button" onclick="closeRec()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="rec-id" />
+      <div>
+        <div class="text-xs text-slate-300 mb-1">類型</div>
+        <div id="rec-types" class="flex flex-wrap gap-2"></div>
+        <div id="rec-hint" class="text-[11px] text-slate-500 mt-1"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block text-xs text-slate-300">月份
+          <input type="month" id="rec-month" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+        <div>
+          <div class="flex items-center justify-between mb-1"><span class="text-xs text-slate-300">帳戶（銀行／現金）</span><button type="button" onclick="addBankPrompt()" class="text-[11px] text-sky-300 font-bold">＋ 新增銀行</button></div>
+          <select id="rec-account" onchange="renderRecChips()" class="w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"></select>
+        </div>
+      </div>
+      <label class="block text-xs text-slate-300">項目名稱 <span class="text-rose-400">*</span>
+        <input type="text" id="rec-item" list="item-list" maxlength="30" placeholder="例如：房租、旅行、儲蓄" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+        <datalist id="item-list"></datalist></label>
+      <div id="rec-chips" class="flex flex-wrap gap-1.5 -mt-1"></div>
+      <label class="block text-xs text-slate-300">金額 <span class="text-rose-400">*</span>
+        <input type="number" inputmode="decimal" id="rec-amount" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-base font-mono text-white focus:outline-none" /></label>
+      <label class="block text-xs text-slate-300">備註（選填）
+        <input type="text" id="rec-note" maxlength="40" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      <label id="rec-rec-wrap" class="flex items-start gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 cursor-pointer">
+        <input type="checkbox" id="rec-rec" class="mt-0.5 accent-sky-500" />
+        <span><b class="text-slate-100">每月固定帶入</b><br><span class="text-[11px] text-slate-500">從這個月開始，之後每個月都自動新增這一筆（例如房租、訂閱）。刪掉某個月不影響其他月份。</span></span>
+      </label>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="rec-del" onclick="deleteRecFromModal()" class="hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 text-sm font-bold">刪除</button>
+        <button type="button" onclick="saveRec()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger Modal (Ho-giah) -->
+  <div id="ledger-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md max-h-[88vh] rounded-3xl p-5 flex flex-col border border-sky-500/30">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0"><h3 id="ledger-title" class="text-base font-bold text-white break-words">明細</h3><p class="text-[11px] text-slate-400 mt-0.5">Project 還款專案</p></div>
+        <button type="button" onclick="closeLedger()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="ledger-summary" class="mt-3"></div>
+      <div class="mt-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+        <div class="text-xs font-bold text-slate-300">新增一筆還款（負數代表修正）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="ledger-add-date" class="min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-500" />
+          <input type="number" inputmode="decimal" id="ledger-add-amount" placeholder="金額" class="min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="ledger-add-note" maxlength="30" placeholder="備註（選填）" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+          <button type="button" onclick="ledgerAdd()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold shrink-0">新增還款</button>
+        </div>
+      </div>
+      <div class="mt-3 text-xs font-bold text-slate-300">紀錄明細（新到舊）</div>
+      <div id="ledger-list" class="mt-2 space-y-2 overflow-y-auto overflow-x-hidden pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Done Modal -->
+  <div id="done-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md max-h-[88vh] rounded-3xl p-5 flex flex-col border border-emerald-500/30">
+      <div class="flex items-start justify-between gap-2">
+        <div><h3 class="text-base font-bold text-white">✅ 已完成的專案</h3><p class="text-[11px] text-slate-400 mt-0.5">點一下看紀錄，也可以還原</p></div>
+        <button type="button" onclick="closeDone()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="done-list" class="mt-3 space-y-2 overflow-y-auto overflow-x-hidden pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 基本工具與狀態 ====================
+    const LS_KEY = 'hogiah_state_v1';
+    const DEFAULT_SHEET_ID = '15o-cUUwagtu-YXsQVcHxgTRoT4doymgL2NErNXNwxeI';
+
+    const DEFAULT_ACCOUNT_DEFS = [['現金', 'cash'], ['富邦', 'bank'], ['台新', 'bank'], ['遠東', 'bank'], ['中信', 'bank'], ['元大', 'bank'], ['Bankee', 'bank'], ['New bank', 'bank']];
+    const PRESET_ITEMS = {
+      '富邦': ['房租'],
+      '現金': ['伙食', '醫療', '娛樂', '日用品'],
+      '台新': ['Gogoro', '還款', '訂閱'],
+      '遠東': ['手機', '健身房', '串流平台', '申購基金', '卡費'],
+      '中信': ['叡叡', '保險費', '稅金', '紅包', '美容', '安心'],
+      '元大': ['股票'],
+      'Bankee': ['旅行', '儲蓄'],
+      'New bank': ['旅行']
+    };
+    function defaultAccounts() {
+      return DEFAULT_ACCOUNT_DEFS.map(([name, kind], i) => ({ id: i === 0 ? 'acc_cash' : 'acc_' + name.replace(/\s+/g, '_'), name, kind }));
+    }
+    function loadState() {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { s = {}; }
+      const base = {
+        projects: [], plans: [], emergency: { target: 0, current: 0, monthly: 0 }, wishes: [], invest: [],
+        records: [], recurring: [], skipRec: {}, accounts: defaultAccounts()
+      };
+      const out = Object.assign(base, s, { settings: Object.assign({ sheetId: DEFAULT_SHEET_ID }, s.settings || {}) });
+      if (!Array.isArray(out.accounts) || !out.accounts.length) out.accounts = base.accounts;
+      if (out.accounts.length === 1 && out.accounts[0].id === 'acc_cash' && !out.records.length) out.accounts = defaultAccounts();
+      if (!Array.isArray(out.recurring)) out.recurring = [];
+      if (!out.skipRec || typeof out.skipRec !== 'object') out.skipRec = {};
+      if (!Array.isArray(out.records)) out.records = [];
+      return out;
+    }
+    let S = loadState();
+    function save() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { console.warn('save failed', e); }
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (n) => (n < 0 ? '-\x24' : '\x24') + Math.abs(Math.round(Number(n) || 0)).toLocaleString();
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+    const uid = (p) => p + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+    let toastTimer = null;
+    function toast(msg) {
+      $('toast-message').textContent = msg;
+      const c = $('toast-container');
+      c.classList.remove('opacity-0', '-translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => c.classList.add('opacity-0', '-translate-y-4'), 2600);
+    }
+    function hardReload() { location.href = location.pathname + '?v=' + Date.now(); }
+
+    // ==================== 桌面圖示 / manifest（加入主畫面顯示 HoGiah）====================
+    function setupPwaAssets() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1B33"/><stop offset="1" stop-color="#0A1628"/></linearGradient></defs>
+        <rect width="512" height="512" rx="116" fill="url(#g)"/>
+        <rect x="16" y="16" width="480" height="480" rx="104" fill="none" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="8"/>
+        <path d="M150 130 V330 M330 130 V330 M150 230 H330" fill="none" stroke="#38BDF8" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="366" cy="366" r="96" fill="#FBBF24" stroke="#0B1B33" stroke-width="20"/>
+        <text x="366" y="406" text-anchor="middle" font-family="Arial, sans-serif" font-size="118" font-weight="900" fill="#0B1B33">$</text>
+      </svg>`;
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 512;
+        canvas.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        const png = canvas.toDataURL('image/png');
+        $('apple-touch-icon').href = png;
+        const manifest = {
+          name: 'HoGiah', short_name: 'HoGiah', start_url: '.', display: 'standalone',
+          background_color: '#070B14', theme_color: '#070B14',
+          icons: [{ src: png, sizes: '512x512', type: 'image/png' }]
+        };
+        $('app-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // ==================== 分頁切換 ====================
+    let activeTab = 'uchinn';
+    function switchTab(tab) {
+      activeTab = tab;
+      ['uchinn', 'hogiah', 'project', 'wish', 'invest'].forEach((t) => {
+        $('view-' + t).classList.toggle('hidden', t !== tab);
+        $('nav-' + t).classList.toggle('is-active', t === tab);
+      });
+      if (tab === 'uchinn') renderUchinn();
+      if (tab === 'hogiah') renderHogiah();
+      if (tab === 'project') renderProject();
+      if (tab === 'wish') renderWish();
+      if (tab === 'invest') renderInvest();
+      window.scrollTo({ top: 0 });
+      lucide.createIcons();
+    }
+
+    // ==================== 手動紀錄 → 資料模型 ====================
+    // 紀錄：{ id, type: income|budget|spent|extra|balance, ym: 'YYYY-MM', account: 帳戶名稱, item, amount, note }
+    const TYPE_META = {
+      income: { label: '收入', icon: 'wallet', color: 'text-emerald-300', hint: '薪資、獎金' },
+      budget: { label: '分配', icon: 'landmark', color: 'text-sky-300', hint: '預存到各銀行／現金的預算' },
+      spent: { label: '花費', icon: 'receipt', color: 'text-amber-300', hint: '實際花掉的錢' },
+      extra: { label: '小確幸', icon: 'sparkles', color: 'text-cyan-300', hint: '額外收入' },
+      balance: { label: '餘額', icon: 'piggy-bank', color: 'text-white', hint: '各項目目前的餘額' }
+    };
+    const TYPES = ['income', 'budget', 'spent', 'extra', 'balance'];
+    const isCashName = (n) => S.accounts.some((a) => a.kind === 'cash' && a.name === n) || /現金/.test(n || '');
+    const ciOf = (y, m) => y * 12 + (m - 1);
+    const ciFromYm = (ym) => { const [y, m] = String(ym).split('-').map(Number); return ciOf(y, m); };
+    const ymOfCi = (ci) => `${Math.floor(ci / 12)}-${pad2((ci % 12) + 1)}`;
+    const nowCi = () => { const n = new Date(); return ciOf(n.getFullYear(), n.getMonth() + 1); };
+
+    let model = { cols: [], rows: [] };
+    let selCi = null;
+
+    function rebuildModel() {
+      if (selCi === null) selCi = nowCi();
+      const cis = S.records.map((r) => ciFromYm(r.ym)).filter(Number.isFinite);
+      const lo = Math.min(nowCi(), selCi, ...cis);
+      const hi = Math.max(nowCi() + 2, selCi, ...cis);
+      const cols = [];
+      for (let ci = lo; ci <= hi; ci++) {
+        const y = Math.floor(ci / 12), m = (ci % 12) + 1;
+        cols.push({ ci, date: new Date(y, m - 1, 1), ym: ymOfCi(ci), label: `${m}月`, um: m, uy: y });
+      }
+      const map = {};
+      const rows = [];
+      S.records.forEach((r) => {
+        const ci = ciFromYm(r.ym);
+        if (!Number.isFinite(ci)) return;
+        const key = `${r.type}|${r.account}|${r.item}`;
+        if (!map[key]) { map[key] = { section: r.type, bank: r.account || '', item: r.item, vals: {} }; rows.push(map[key]); }
+        map[key].vals[ci] = (map[key].vals[ci] || 0) + Number(r.amount || 0);
+      });
+      model = { cols, rows };
+      $('nav-sheet').href = `https://docs.google.com/spreadsheets/d/${S.settings.sheetId}/edit`;
+    }
+
+    // ==================== 設定（試算表連結、帳戶、備份）====================
+    function openSettings() {
+      $('set-sheet').value = S.settings.sheetId;
+      renderAccounts();
+      renderRecurring();
+      const m = $('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeSettings() { const m = $('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function saveSettings() {
+      let sid = $('set-sheet').value.trim();
+      const m = sid.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) sid = m[1];
+      S.settings.sheetId = sid || DEFAULT_SHEET_ID;
+      save(); rebuildModel(); toast('已儲存'); closeSettings();
+    }
+    function renderAccounts() {
+      $('acc-list').innerHTML = S.accounts.map((a) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
+          <span class="text-slate-100">${a.kind === 'cash' ? '💵' : '🏦'} ${esc(a.name)} <span class="text-slate-500">${a.kind === 'cash' ? '現金（領出視為全部花掉）' : '銀行'}</span></span>
+          <button type="button" onclick="deleteAccount('${a.id}')" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-rose-300">刪除</button>
+        </div>`).join('') || '<div class="text-[11px] text-slate-500">還沒有帳戶</div>';
+    }
+    function addAccount(name, kind) {
+      name = String(name || '').trim();
+      if (!name) { toast('請輸入帳戶名稱'); return false; }
+      if (S.accounts.some((a) => a.name === name)) { toast('已經有這個帳戶了'); return false; }
+      S.accounts.push({ id: uid('acc'), name, kind });
+      save(); return true;
+    }
+    function addAccountFromSettings() {
+      if (addAccount($('acc-name').value, $('acc-kind').value)) { $('acc-name').value = ''; renderAccounts(); toast('已新增帳戶'); }
+    }
+    function deleteAccount(id) {
+      const a = S.accounts.find((x) => x.id === id); if (!a) return;
+      const n = S.records.filter((r) => r.account === a.name).length;
+      if (!confirm(`確定刪除帳戶「${a.name}」嗎？${n ? `\n已有 ${n} 筆紀錄使用它，紀錄會保留，只是之後選單裡不再出現。` : ''}`)) return;
+      S.accounts = S.accounts.filter((x) => x.id !== id); save(); renderAccounts();
+    }
+    function exportData() {
+      const copy = Object.assign({}, S);
+      const blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `hogiah-backup-${todayStr()}.json`; a.click();
+    }
+    function importData(input) {
+      const f = input.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const j = JSON.parse(String(r.result));
+          if (!confirm('匯入會取代目前這支手機上的資料，確定嗎？')) return;
+          ['projects', 'plans', 'emergency', 'wishes', 'invest', 'records', 'accounts', 'recurring', 'skipRec'].forEach((k) => { if (j[k] !== undefined) S[k] = j[k]; });
+          save(); rebuildModel(); renderAll(); toast('已匯入備份');
+        } catch (e) { toast('備份檔格式不正確'); }
+      };
+      r.readAsText(f);
+      input.value = '';
+    }
+
+    // 點視窗外面（暗色區域）關閉：按下與放開都要在外面
+    const MODAL_CLOSERS = { 'settings-modal': () => closeSettings(), 'ledger-modal': () => closeLedger(), 'done-modal': () => closeDone(), 'rec-modal': () => closeRec() };
+    let downTarget = null;
+    document.addEventListener('pointerdown', (e) => { downTarget = e.target; });
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t && t.id && MODAL_CLOSERS[t.id] && downTarget === t) MODAL_CLOSERS[t.id]();
+    });
+
+    // ==================== U-chinn：自己輸入的月份紀錄 ====================
+    // 發薪日：每月 5 號，遇假日（含週末、國定假日）提前到前一個工作日（月曆上標示用）
+    function payday(y, m) {
+      loadHolidays(y);
+      let d = 5;
+      while (d > 1 && dayInfo(y, m, d).holiday) d--;
+      return d;
+    }
+    function curColIdx() { return nowCi(); }
+    function selectMonth(v) { selCi = Number(v); rebuildModel(); renderUchinn(); }
+    function shiftMonth(dir) { selCi += dir; rebuildModel(); renderUchinn(); }
+    function goCurrentMonth() { selCi = nowCi(); rebuildModel(); renderUchinn(); }
+
+    function secRows(name) { return model.rows.filter((r) => r.section === name); }
+    function groupByBank(rows, ci) {
+      const order = [], map = {};
+      rows.forEach((r) => {
+        const v = r.vals[ci];
+        if (v === undefined || v === null) return;
+        const k = r.bank || '其他';
+        if (!map[k]) { map[k] = { bank: k, items: [], total: 0 }; order.push(map[k]); }
+        map[k].items.push({ item: r.item, v });
+        map[k].total += v;
+      });
+      return order;
+    }
+    const sumTotals = (groups) => groups.reduce((s, g) => s + g.total, 0);
+
+    function monthData(ci) {
+      const income = secRows('income').filter((r) => r.vals[ci] !== undefined).map((r) => ({ item: r.item, v: r.vals[ci] }));
+      const budget = groupByBank(secRows('budget'), ci);
+      let spent = groupByBank(secRows('spent'), ci);
+      // 現金領出就當作全部花掉：分配到「現金」帳戶的金額直接算花費（不再重複計算現金帳戶的花費紀錄）
+      const cashGroups = budget.filter((g) => isCashName(g.bank));
+      if (cashGroups.length) {
+        spent = spent.filter((g) => !isCashName(g.bank));
+        spent = [...cashGroups.map((g) => ({ bank: g.bank, items: g.items.map((i) => ({ item: i.item, v: i.v })), total: g.total, cash: true })), ...spent];
+      }
+      const extra = groupByBank(secRows('extra'), ci);
+      const balance = groupByBank(secRows('balance'), ci);
+      return { income, budget, remainder: null, bonus: [], bonusAll: [], spent, extra, balance };
+    }
+
+    const sectionEmpty = '<div class="text-xs text-slate-500 py-3 text-center">這個月沒有資料</div>';
+    const acctIcon = (name) => (isCashName(name) ? '💵' : '🏦');
+
+    function recRow(r, dim) {
+      return `
+        <div class="flex items-center justify-between gap-2 text-xs py-1 ${dim ? 'opacity-60' : ''}">
+          <div class="min-w-0">
+            <div class="text-slate-200 truncate">${esc(r.item)}${r.tpl ? ' <span class="text-[9px] text-sky-300">固定</span>' : ''}</div>
+            ${r.note ? `<div class="text-[10px] text-slate-500 truncate">${esc(r.note)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-mono text-slate-100">${fmt(r.amount)}</span>
+            <button type="button" onclick="openRec('${r.type}', '${r.id}')" title="修改" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+            <button type="button" onclick="deleteRec('${r.id}')" title="刪除" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 hover:text-rose-300"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+          </div>
+        </div>`;
+    }
+
+    function recSection(type, d) {
+      const meta = TYPE_META[type];
+      const ym = ymOfCi(selCi);
+      const list = S.records.filter((r) => r.type === type && r.ym === ym);
+      const accNames = [...new Set([...S.accounts.map((a) => a.name).filter((n) => list.some((r) => r.account === n)), ...list.map((r) => r.account)])];
+      let total = list.reduce((s, r) => s + Number(r.amount || 0), 0);
+      if (type === 'spent') total = sumTotals(d.spent);
+      let body = '';
+      if (type === 'spent') {
+        d.spent.filter((g) => g.cash).forEach((g) => {
+          body += `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
+            <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(g.bank)} ${esc(g.bank)} <span class="text-[10px] font-normal text-slate-500">（分配的現金，領出視為全部花掉）</span></span><span class="font-mono font-bold text-amber-300 text-sm">${fmt(g.total)}</span></summary>
+            <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}</span><span class="font-mono text-slate-100">${fmt(i.v)}</span></div>`).join('')}</div></details>`;
+        });
+      }
+      accNames.forEach((n) => {
+        const recs = list.filter((r) => r.account === n);
+        const cashSpent = type === 'spent' && isCashName(n);
+        const sub = cashSpent ? 0 : recs.reduce((s, r) => s + Number(r.amount || 0), 0);
+        body += `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
+          <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(n)} ${esc(n)}${cashSpent ? ' <span class="text-[10px] font-normal text-slate-500">（已含在現金分配中，不重複計算）</span>' : ''}</span><span class="font-mono font-bold ${meta.color} text-sm">${fmt(sub)}</span></summary>
+          <div class="px-3 pb-2.5 divide-y divide-slate-800/70">${recs.map((r) => recRow(r, cashSpent)).join('')}</div></details>`;
+      });
+      if (!body) body = `<div class="text-xs text-slate-500 py-3 text-center">還沒有紀錄，按右上角「＋ 新增」</div>`;
+      const prevHas = S.records.some((r) => r.type === 'budget' && r.ym === ymOfCi(selCi - 1));
+      return `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color} shrink-0"></i><span>${meta.label}</span><span class="font-mono text-xs ${meta.color}">${fmt(total)}</span></h3>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${type === 'budget' && prevHas ? `<button type="button" onclick="copyPrevBudget()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold">複製上月</button>` : ''}
+              <button type="button" onclick="openRec('${type}')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增</button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 -mt-1">${meta.hint}</div>
+          ${body}
+        </div>`;
+    }
+
+    function renderUchinn() {
+      if (applyRecurring(selCi)) rebuildModel();
+      const sel = $('month-select');
+      const curCi = nowCi();
+      sel.innerHTML = model.cols.map((c) => `<option value="${c.ci}" ${c.ci === selCi ? 'selected' : ''}>${c.uy} 年 ${c.um} 月${c.ci === curCi ? ' · 本月' : ''}</option>`).join('');
+      const col = model.cols.find((c) => c.ci === selCi);
+      if (!col) return;
+      const d = monthData(selCi);
+      const incomeTotal = d.income.reduce((s, i) => s + i.v, 0);
+      const budgetTotal = sumTotals(d.budget);
+      const spentTotal = sumTotals(d.spent);
+      const extraTotal = sumTotals(d.extra);
+      const balanceTotal = sumTotals(d.balance);
+      const tile = (label, val, color) => `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">${label}</div><div class="text-base font-mono font-bold ${color} mt-1">${fmt(val)}</div></div>`;
+      $('kpi-grid').innerHTML =
+        tile('本月收入', incomeTotal, 'text-emerald-300') +
+        tile('分配合計', budgetTotal, 'text-sky-300') +
+        tile('花費合計（含現金）', spentTotal, 'text-amber-300') +
+        tile('小確幸收入合計', extraTotal, 'text-cyan-300') +
+        tile('預算剩餘（收入−分配）', incomeTotal - budgetTotal, incomeTotal - budgetTotal < 0 ? 'text-rose-300' : 'text-slate-100') +
+        tile('各項餘額合計', balanceTotal, 'text-white');
+      renderCalendar(col);
+      $('u-sections').innerHTML = TYPES.map((t) => recSection(t, d)).join('');
+      lucide.createIcons();
+    }
+
+    // ----- 新增 / 修改 / 刪除紀錄 -----
+    let recType = 'budget';
+    function setRecType(t) {
+      recType = t;
+      $('rec-types').innerHTML = TYPES.map((x) => {
+        const m = TYPE_META[x];
+        return `<button type="button" onclick="setRecType('${x}')" class="px-3 py-2 rounded-xl text-xs font-bold border ${x === t ? 'bg-sky-500/20 border-sky-400 text-sky-100' : 'bg-slate-900 border-slate-700 text-slate-400'}">${m.label}</button>`;
+      }).join('');
+      $('rec-hint').textContent = TYPE_META[t].hint + (t === 'budget' ? '（分配到「現金」的金額會直接算花費）' : '');
+      $('rec-rec-wrap').classList.toggle('hidden', t === 'balance');
+      const items = [...new Set(S.records.filter((r) => r.type === t).map((r) => r.item))];
+      $('item-list').innerHTML = items.map((i) => `<option value="${esc(i)}"></option>`).join('');
+    }
+    // 項目標籤：UChinn 裡各銀行常用的項目 + 你自己用過的
+    function itemChips(account) {
+      const used = S.records.filter((r) => r.account === account).map((r) => r.item);
+      return [...new Set([...(PRESET_ITEMS[account] || []), ...used])];
+    }
+    function renderRecChips() {
+      const acc = $('rec-account').value;
+      $('rec-chips').innerHTML = itemChips(acc).map((i) =>
+        `<button type="button" data-i="${esc(i)}" onclick="pickItem(this.dataset.i)" class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 hover:border-sky-400 text-[11px] text-slate-200">${esc(i)}</button>`).join('');
+    }
+    function pickItem(i) { $('rec-item').value = i; }
+    function renderRecAccounts(selected) {
+      const names = S.accounts.map((a) => a.name);
+      if (selected && !names.includes(selected)) names.push(selected);
+      $('rec-account').innerHTML = names.map((n) => `<option value="${esc(n)}">${acctIcon(n)} ${esc(n)}</option>`).join('');
+      $('rec-account').value = selected && names.includes(selected) ? selected : (names[0] || '');
+      renderRecChips();
+    }
+    function addBankPrompt() {
+      const name = prompt('新增銀行名稱（例如：台新、遠東）');
+      if (name === null) return;
+      if (addAccount(name, 'bank')) renderRecAccounts(String(name).trim());
+    }
+    function openRec(type, id) {
+      const r = id ? S.records.find((x) => x.id === id) : null;
+      $('rec-id').value = r ? r.id : '';
+      $('rec-title').textContent = r ? '修改紀錄' : '新增紀錄';
+      $('rec-month').value = r ? r.ym : ymOfCi(selCi);
+      renderRecAccounts(r ? r.account : '');
+      $('rec-item').value = r ? r.item : '';
+      $('rec-amount').value = r ? r.amount : '';
+      $('rec-note').value = r ? r.note || '' : '';
+      $('rec-rec').checked = !!(r && r.tpl);
+      setRecType(r ? r.type : type);
+      $('rec-del').classList.toggle('hidden', !r);
+      const m = $('rec-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeRec() { const m = $('rec-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function saveRec() {
+      const id = $('rec-id').value;
+      const ym = $('rec-month').value || ymOfCi(selCi);
+      const account = $('rec-account').value;
+      const item = $('rec-item').value.trim();
+      const amount = Number($('rec-amount').value);
+      if (!account) return toast('請先新增銀行或選擇現金');
+      if (!item) return toast('請填寫項目名稱');
+      if (!Number.isFinite(amount) || amount === 0) return toast('請填寫不為 0 的金額');
+      const note = $('rec-note').value.trim();
+      const data = { type: recType, ym, account, item, amount, note };
+      const wantRec = recType !== 'balance' && $('rec-rec').checked;
+      let r = id ? S.records.find((x) => x.id === id) : null;
+      if (r) Object.assign(r, data);
+      else { r = Object.assign({ id: uid('r'), createdAt: Date.now() }, data); S.records.push(r); }
+      // 每月固定帶入
+      if (wantRec) {
+        let t = r.tpl ? S.recurring.find((x) => x.id === r.tpl) : null;
+        if (t) Object.assign(t, { type: recType, account, item, amount, note });
+        else { t = { id: uid('tpl'), type: recType, account, item, amount, note, startYm: ym }; S.recurring.push(t); r.tpl = t.id; }
+      } else if (r.tpl) {
+        S.recurring = S.recurring.filter((x) => x.id !== r.tpl);
+        delete r.tpl;
+      }
+      selCi = ciFromYm(ym);
+      save(); rebuildModel(); closeRec(); renderAll();
+      toast(wantRec ? '已儲存，之後每個月會自動帶入' : '已儲存');
+    }
+    function deleteRec(id) {
+      if (!id) return;
+      const r = S.records.find((x) => x.id === id) || null;
+      if (r && !confirm(`確定要刪除「${r.item}  ${fmt(r.amount)}」這筆紀錄嗎？${r.tpl ? '\n（只刪除這個月，每月固定帶入仍會繼續；要停止請到 ⚙️ 設定）' : ''}`)) return;
+      if (r && r.tpl) S.skipRec[r.tpl + '|' + r.ym] = 1;
+      S.records = S.records.filter((x) => x.id !== id);
+      save(); rebuildModel(); closeRec(); renderAll(); toast('已刪除');
+    }
+    function deleteRecFromModal() { deleteRec($('rec-id').value); }
+
+    // ----- 每月固定自動帶入 -----
+    function applyRecurring(ci) {
+      const ym = ymOfCi(ci);
+      let n = 0;
+      S.recurring.forEach((t) => {
+        if (ym < t.startYm || S.skipRec[t.id + '|' + ym]) return;
+        const exists = S.records.some((r) => r.ym === ym && (r.tpl === t.id || (r.type === t.type && r.account === t.account && r.item === t.item)));
+        if (exists) return;
+        S.records.push({ id: uid('r'), createdAt: Date.now(), type: t.type, ym, account: t.account, item: t.item, amount: t.amount, note: t.note || '', tpl: t.id });
+        n++;
+      });
+      if (n) save();
+      return n;
+    }
+    function applyAllRecurring() {
+      if (!S.recurring.length) return 0;
+      let n = 0;
+      for (let ci = Math.min(...S.recurring.map((t) => ciFromYm(t.startYm))); ci <= nowCi(); ci++) n += applyRecurring(ci);
+      return n;
+    }
+    function renderRecurring() {
+      $('rec-tpl-list').innerHTML = S.recurring.map((t) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
+          <span class="text-slate-100 min-w-0 truncate">${TYPE_META[t.type].label}・${acctIcon(t.account)} ${esc(t.account)} ${esc(t.item)} <span class="font-mono text-slate-300">${fmt(t.amount)}</span> <span class="text-slate-500">${t.startYm} 起</span></span>
+          <button type="button" onclick="deleteTpl('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-rose-300 shrink-0">停止</button>
+        </div>`).join('') || '<div class="text-[11px] text-slate-500">還沒有固定項目。新增紀錄時勾選「每月固定帶入」就會出現在這裡。</div>';
+    }
+    function deleteTpl(id) {
+      if (!confirm('停止每月自動帶入這一項嗎？（已經帶入的紀錄會保留）')) return;
+      S.recurring = S.recurring.filter((t) => t.id !== id);
+      S.records.forEach((r) => { if (r.tpl === id) delete r.tpl; });
+      save(); renderRecurring(); renderAll();
+    }
+    function seedAccounts() {
+      let n = 0;
+      defaultAccounts().forEach((a) => { if (!S.accounts.some((x) => x.name === a.name)) { S.accounts.push(a); n++; } });
+      save(); renderAccounts();
+      toast(n ? `已補上 ${n} 個 UChinn 的銀行／現金帳戶` : '帳戶都已經有了');
+    }
+    function copyPrevBudget() {
+      const prev = ymOfCi(selCi - 1), cur = ymOfCi(selCi);
+      let n = 0;
+      S.records.filter((r) => r.type === 'budget' && r.ym === prev).forEach((r) => {
+        if (S.records.some((x) => x.type === 'budget' && x.ym === cur && x.account === r.account && x.item === r.item)) return;
+        S.records.push({ id: uid('r'), createdAt: Date.now(), type: 'budget', ym: cur, account: r.account, item: r.item, amount: r.amount, note: r.note || '', tpl: r.tpl }); n++;
+      });
+      save(); rebuildModel(); renderAll(); toast(n ? `已複製 ${n} 筆分配` : '這個月已經有同樣的分配了');
+    }
+
+    // ----- 月曆（平日 / 假日天數）-----
+    const holidayCache = {};
+    function loadHolidays(y) {
+      if (holidayCache[y] !== undefined) return;
+      holidayCache[y] = null;
+      fetch(`https://cdn.jsdelivr.net/gh/ruyut/TaiwanCalendar/data/${y}.json`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((arr) => { const m = {}; arr.forEach((o) => { m[o.date] = o; }); holidayCache[y] = m; if (activeTab === 'uchinn') renderUchinn(); })
+        .catch(() => { holidayCache[y] = false; });
+    }
+    function dayInfo(y, m, d) {
+      const c = holidayCache[y];
+      const dow = new Date(y, m - 1, d).getDay();
+      const key = `${y}${pad2(m)}${pad2(d)}`;
+      if (c && c[key]) return { holiday: !!c[key].isHoliday, desc: c[key].description || '' };
+      return { holiday: dow === 0 || dow === 6, desc: '' };
+    }
+    function renderCalendar(col) {
+      const y = col.uy, m = col.um, pay = payday(y, m);
+      loadHolidays(y);
+      const days = new Date(y, m, 0).getDate();
+      const first = new Date(y, m - 1, 1).getDay();
+      const t = new Date();
+      let work = 0, off = 0;
+      const cells = [];
+      for (let i = 0; i < first; i++) cells.push('<div></div>');
+      for (let d = 1; d <= days; d++) {
+        const info = dayInfo(y, m, d);
+        if (info.holiday) off++; else work++;
+        const isToday = t.getFullYear() === y && t.getMonth() + 1 === m && t.getDate() === d;
+        const cls = [
+          'rounded-lg py-1.5 text-center border',
+          info.holiday ? 'bg-rose-500/10 border-rose-500/20 text-rose-300' : 'bg-slate-900/70 border-slate-800 text-slate-200',
+          d === pay ? 'ring-1 ring-emerald-400' : '',
+          isToday ? 'outline outline-2 outline-cyan-400' : ''
+        ].join(' ');
+        cells.push(`<div class="${cls}"><div class="text-xs font-mono font-bold">${d}</div><div class="text-[8px] leading-tight h-2.5 truncate ${d === pay ? 'text-emerald-300' : 'text-rose-200/80'}">${d === pay ? '發薪' : esc(info.desc.slice(0, 3))}</div></div>`);
+      }
+      const loaded = holidayCache[y] && typeof holidayCache[y] === 'object';
+      $('calendar-card').innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-sky-300"></i>${y} 年 ${m} 月</h3>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-200 font-bold">平日 ${work} 天</span>
+            <span class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold">假日 ${off} 天</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-slate-400">${['日', '一', '二', '三', '四', '五', '六'].map((w) => `<div>${w}</div>`).join('')}</div>
+        <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+        <div class="text-[10px] text-slate-500">${loaded ? '假日含週末、國定假日與補假（行政院人事行政總處行事曆）' : '假日暫以週末計算（國定假日資料載入中或無法取得）'}</div>`;
+    }
+
+    function renderAll() {
+      renderUchinn(); renderHogiah(); renderProject(); renderWish(); renderInvest();
+      lucide.createIcons();
+    }
+
+    // ==================== Ho-giah：緊急預備金 + 還款專案 ====================
+    function saveEmergency() {
+      S.emergency = { target: Number($('em-target').value) || 0, current: Number($('em-current').value) || 0, monthly: Number($('em-monthly').value) || 0 };
+      save(); renderEmergency();
+    }
+    function renderEmergency() {
+      const e = S.emergency;
+      ['target', 'current', 'monthly'].forEach((k) => { const el = $('em-' + k); if (document.activeElement !== el) el.value = e[k] || ''; });
+      const gap = Math.max(0, e.target - e.current);
+      const pct = e.target > 0 ? Math.min(100, Math.round((e.current / e.target) * 100)) : 0;
+      let line = '<span class="text-slate-400">輸入目標金額與每月存入金額，就會算出何時達標。</span>';
+      if (e.target > 0 && gap === 0) line = '<span class="text-emerald-300 font-bold">🎉 已達標！</span>';
+      else if (e.target > 0 && e.monthly <= 0) line = '<span class="text-amber-300">請輸入「每月存入」金額，才能估算達標時間。</span>';
+      else if (e.target > 0) {
+        const months = Math.ceil(gap / e.monthly);
+        const n = new Date();
+        const eta = new Date(n.getFullYear(), n.getMonth() + months, 1);
+        line = `<span class="text-slate-200">每月存 <b class="font-mono text-emerald-300">${fmt(e.monthly)}</b>，還需 <b class="text-white">${months}</b> 個月，預計 <b class="text-emerald-300">${eta.getFullYear()} 年 ${eta.getMonth() + 1} 月</b>達標。</span>`;
+      }
+      $('em-result').innerHTML = `
+        <div class="flex items-baseline justify-between text-xs"><span class="text-slate-400">進度</span><span class="font-mono font-bold text-white">${fmt(e.current)} / ${fmt(e.target)} <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${pct}%</span></span></div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full" style="width:${pct}%"></div></div>
+        <div class="text-xs">${line}${e.target > 0 && gap > 0 ? ` <span class="text-slate-500">（還差 ${fmt(gap)}）</span>` : ''}</div>`;
+    }
+
+    const ledSum = (p) => (p.history || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+    function reconcile(p) {
+      if (!Array.isArray(p.history)) p.history = [];
+      const saved = Math.max(0, Number(p.savedAmount || 0));
+      const diff = saved - ledSum(p);
+      if (Math.abs(diff) > 0.001) p.history.push({ id: uid('e'), ts: Date.now(), date: todayStr(), amount: diff, note: p.history.length ? '手動調整' : '初始金額' });
+    }
+
+    function renderProject() {
+      const all = S.projects;
+      const list = all.filter((p) => !p.completed);
+      const tt = list.reduce((s, p) => s + Math.max(0, Number(p.targetAmount || 0)), 0);
+      const tp = list.reduce((s, p) => s + Math.max(0, Number(p.savedAmount || 0)), 0);
+      $('hg-kpi-target').textContent = fmt(tt);
+      $('hg-kpi-paid').textContent = fmt(tp);
+      $('hg-kpi-left').textContent = fmt(Math.max(0, tt - tp));
+      $('hg-kpi-pct').textContent = (tt > 0 ? Math.min(100, Math.round((tp / tt) * 100)) : 0) + '%';
+      $('hg-done-btn').textContent = `✅ 已完成 (${all.filter((p) => p.completed).length})`;
+      const el = $('hg-list');
+      if (!list.length) {
+        el.innerHTML = '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm md:col-span-2">還沒有專案，請在上方新增第一個還款專案。</div>';
+        return;
+      }
+      el.innerHTML = list.map((p) => {
+        const target = Math.max(1, Number(p.targetAmount || 0));
+        const paid = Math.max(0, Number(p.savedAmount || 0));
+        const pct = Math.min(100, Math.round((paid / target) * 100));
+        let dl = '<span class="text-slate-500">未設定完成日期</span>';
+        if (p.deadline) {
+          const diff = Math.ceil((new Date(p.deadline) - new Date(todayStr())) / 86400000);
+          dl = `<span class="font-mono text-slate-300">預計完成：${esc(p.deadline)}（${diff >= 0 ? '剩 ' + diff + ' 天' : '已逾期 ' + Math.abs(diff) + ' 天'}）</span>`;
+        }
+        return `
+          <div class="relative overflow-hidden rounded-2xl min-w-0">
+            <div class="swipe-panel opacity-0 absolute inset-y-0 right-0 w-24 bg-emerald-600 rounded-r-2xl"><button type="button" onclick="completeProject('${p.id}')" class="w-full h-full text-white text-sm font-bold">✓ 完成</button></div>
+            <div data-swipe-id="${p.id}" style="touch-action: pan-y" onclick="swipeClick(this, '${p.id}')" class="relative cursor-pointer glass-card rounded-2xl p-5 border border-slate-800/90 flex flex-col gap-3 min-w-0 bg-[#0b1221]">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0"><h4 class="text-base font-bold text-white break-words">${esc(p.item)}</h4><div class="text-xs mt-1">${dl}</div></div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="event.stopPropagation(); editProject('${p.id}')" class="p-2 rounded-xl bg-slate-800/90 text-slate-300 border border-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); deleteProject('${p.id}')" class="p-2 rounded-xl bg-slate-800/90 text-slate-400 hover:text-rose-300 border border-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">目標金額</div><div class="text-xs font-mono font-bold text-amber-300 mt-0.5">${fmt(target)}</div></div>
+                <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">已還款</div><div class="text-xs font-mono font-bold text-sky-300 mt-0.5">${fmt(paid)}</div></div>
+                <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">尚餘</div><div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">${fmt(Math.max(0, target - paid))}</div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs"><span class="text-slate-400">還款進度</span><span class="font-mono font-bold text-white">${pct}%</span></div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 rounded-full" style="width:${pct}%"></div></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <span class="text-[11px] text-slate-400">快速還款：</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="event.stopPropagation(); quickPay('${p.id}', 1000)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-sky-300">+$1,000</button>
+                  <button type="button" onclick="event.stopPropagation(); quickPay('${p.id}', 5000)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-300">+$5,000</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function submitProject(e) {
+      e.preventDefault();
+      const id = $('hg-edit-id').value;
+      const item = $('hg-name').value.trim();
+      const target = Number($('hg-target').value);
+      const raw = $('hg-saved').value.trim();
+      const saved = raw === '' ? 0 : Number(raw);
+      const deadline = $('hg-deadline').value || '';
+      if (!item) return toast('請填寫專案名稱');
+      if (!Number.isFinite(target) || target <= 0) return toast('請填寫大於 0 的目標金額');
+      if (!Number.isFinite(saved) || saved < 0) return toast('已還款金額請填 0 以上的數字');
+      let p;
+      if (id) { p = S.projects.find((x) => x.id === id); if (p) Object.assign(p, { item, targetAmount: target, savedAmount: saved, deadline }); toast('已更新專案'); }
+      else { p = { id: uid('hg'), item, targetAmount: target, savedAmount: saved, deadline, history: [] }; S.projects.push(p); toast('已新增專案'); }
+      if (p) reconcile(p);
+      save(); cancelEditProject(); renderProject(); lucide.createIcons();
+    }
+    function editProject(id) {
+      const p = S.projects.find((x) => x.id === id); if (!p) return;
+      $('hg-edit-id').value = p.id; $('hg-name').value = p.item; $('hg-target').value = p.targetAmount;
+      $('hg-saved').value = p.savedAmount || 0; $('hg-deadline').value = p.deadline || '';
+      $('hg-form-title').textContent = '修改專案：' + p.item; $('hg-submit-btn').textContent = '儲存修改'; $('hg-cancel-btn').classList.remove('hidden');
+      $('hg-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function cancelEditProject() {
+      $('hg-form').reset(); $('hg-edit-id').value = '';
+      $('hg-form-title').textContent = '新增還款專案'; $('hg-submit-btn').textContent = '新增專案'; $('hg-cancel-btn').classList.add('hidden');
+    }
+    function deleteProject(id) {
+      const p = S.projects.find((x) => x.id === id);
+      if (!p || !confirm(`確定要刪除「${p.item}」與它的所有還款紀錄嗎？`)) return;
+      S.projects = S.projects.filter((x) => x.id !== id); save(); renderProject(); lucide.createIcons(); toast('已刪除專案');
+    }
+    function quickPay(id, delta) {
+      const p = S.projects.find((x) => x.id === id); if (!p) return;
+      reconcile(p);
+      p.history.push({ id: uid('e'), ts: Date.now(), date: todayStr(), amount: delta, note: '快速還款' });
+      p.savedAmount = Math.max(0, ledSum(p)); save(); renderProject(); lucide.createIcons(); toast(`已還款 ${fmt(delta)}`);
+    }
+    function completeProject(id) {
+      const p = S.projects.find((x) => x.id === id); if (!p) return;
+      p.completed = true; p.completedAt = todayStr(); save(); renderProject(); lucide.createIcons(); toast(`🎉「${p.item}」已完成`);
+    }
+
+    // ----- 左滑完成 -----
+    let swipeSuppress = 0;
+    function setPanel(card, show) { const p = card.parentElement.querySelector('.swipe-panel'); if (p) p.style.opacity = show ? '1' : '0'; }
+    function closeSwipe(card) { card.style.transition = 'transform .2s'; card.style.transform = ''; card.dataset.open = '0'; setTimeout(() => setPanel(card, false), 200); }
+    function swipeClick(card, id) {
+      if (Date.now() < swipeSuppress) return;
+      if (card.dataset.open === '1') { closeSwipe(card); return; }
+      openLedger(id);
+    }
+    function initSwipe() {
+      const list = $('hg-list'); let st = null;
+      list.addEventListener('pointerdown', (e) => {
+        const card = e.target.closest('[data-swipe-id]');
+        if (!card || e.target.closest('button')) return;
+        list.querySelectorAll('[data-open="1"]').forEach((o) => { if (o !== card) closeSwipe(o); });
+        st = { card, x: e.clientX, y: e.clientY, dx: 0, active: false, w: card.offsetWidth, base: card.dataset.open === '1' ? -96 : 0, pid: e.pointerId };
+      });
+      list.addEventListener('pointermove', (e) => {
+        if (!st) return;
+        const dx = e.clientX - st.x, dy = e.clientY - st.y;
+        if (!st.active) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            st.active = true;
+            try { st.card.setPointerCapture(st.pid); } catch (err) { /* ignore */ }
+            st.card.style.transition = 'none'; setPanel(st.card, true);
+          } else if (Math.abs(dy) > 10) { st = null; return; } else return;
+        }
+        st.dx = Math.min(0, st.base + dx);
+        st.card.style.transform = `translateX(${st.dx}px)`;
+      });
+      const end = () => {
+        if (!st) return;
+        const s = st; st = null;
+        if (!s.active) return;
+        swipeSuppress = Date.now() + 350;
+        const c = s.card; c.style.transition = 'transform .2s';
+        if (s.dx < -s.w * 0.55) { c.style.transform = 'translateX(-110%)'; setTimeout(() => completeProject(c.dataset.swipeId), 200); }
+        else if (s.dx < -60) { c.style.transform = 'translateX(-96px)'; c.dataset.open = '1'; }
+        else closeSwipe(c);
+      };
+      list.addEventListener('pointerup', end);
+      list.addEventListener('pointercancel', end);
+    }
+
+    // ----- 已完成清單 -----
+    function openDone() { renderDone(); const m = $('done-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeDone() { const m = $('done-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function renderDone() {
+      const list = S.projects.filter((p) => p.completed).sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
+      $('done-list').innerHTML = list.length ? list.map((p) => `
+        <div onclick="closeDone(); openLedger('${p.id}')" class="cursor-pointer p-3 rounded-2xl bg-slate-900/90 border border-emerald-500/25 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="text-sm font-bold text-white break-words">${esc(p.item)}</div>
+            <div class="text-[11px] font-mono text-slate-400 mt-0.5">${fmt(p.savedAmount)} / ${fmt(p.targetAmount)}</div>
+            <div class="text-[11px] text-emerald-300 mt-0.5">完成日 ${esc(p.completedAt || '')}</div></div>
+          <button type="button" onclick="event.stopPropagation(); restoreProject('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 shrink-0">還原</button>
+        </div>`).join('') : '<div class="text-center text-sm text-slate-500 py-8">還沒有已完成的專案<br><span class="text-[11px]">把專案框往左滑就會移到這裡</span></div>';
+    }
+    function restoreProject(id) {
+      const p = S.projects.find((x) => x.id === id); if (!p) return;
+      p.completed = false; delete p.completedAt; save(); renderDone(); renderProject(); lucide.createIcons(); toast('已還原');
+    }
+
+    // ----- 還款明細（新增 / 修改 / 刪除）-----
+    let ledId = null, ledEdit = null;
+    const curProj = () => S.projects.find((x) => x.id === ledId);
+    function openLedger(id) {
+      ledId = id; ledEdit = null;
+      const p = curProj(); if (!p) return;
+      reconcile(p);
+      $('ledger-add-date').value = todayStr(); $('ledger-add-amount').value = ''; $('ledger-add-note').value = '';
+      renderLedger();
+      const m = $('ledger-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeLedger() { const m = $('ledger-modal'); m.classList.add('hidden'); m.classList.remove('flex'); ledId = null; ledEdit = null; }
+    function renderLedger() {
+      const p = curProj(); if (!p) return;
+      const target = Math.max(1, Number(p.targetAmount || 0)), paid = Math.max(0, Number(p.savedAmount || 0));
+      const pct = Math.min(100, Math.round((paid / target) * 100));
+      $('ledger-title').textContent = p.item;
+      $('ledger-summary').innerHTML = `
+        <div class="rounded-2xl p-3 bg-slate-900/80 border border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-1 text-xs"><span class="text-slate-400">已還款</span>
+            <span class="font-mono font-bold text-white"><span class="text-sky-300">${fmt(paid)}</span> / ${fmt(target)} <span class="ml-1.5 px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${pct}%</span></span></div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 rounded-full" style="width:${pct}%"></div></div>
+          <div class="text-[11px] text-slate-400 text-right">尚餘 ${fmt(Math.max(0, target - paid))}</div></div>`;
+      const list = [...p.history].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
+      const cls = 'min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500';
+      $('ledger-list').innerHTML = list.length ? list.map((e) => {
+        if (ledEdit === e.id) return `
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-sky-500/40 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="date" id="led-date" value="${e.date}" class="${cls} font-mono" />
+              <input type="number" inputmode="decimal" id="led-amount" value="${e.amount}" class="${cls} font-mono" />
+              <input type="text" id="led-note" value="${esc(e.note || '')}" maxlength="30" placeholder="備註" class="${cls} col-span-2" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="ledEdit=null; renderLedger()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">取消</button>
+              <button type="button" onclick="ledgerSave('${e.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold">儲存修改</button>
+            </div>
+          </div>`;
+        const a = Number(e.amount || 0);
+        const t = e.ts ? new Date(e.ts) : null;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono text-slate-400">${esc(e.date)} ${t ? pad2(t.getHours()) + ':' + pad2(t.getMinutes()) : ''}</div>
+              <div class="text-sm font-mono font-bold ${a >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${a >= 0 ? '+' : '-'}${fmt(Math.abs(a))}</div>
+              ${e.note ? `<div class="text-[11px] text-slate-400 break-words">${esc(e.note)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="ledEdit='${e.id}'; renderLedger()" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="ledgerDel('${e.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-300 border border-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="text-center text-sm text-slate-500 py-6">還沒有任何紀錄</div>';
+      lucide.createIcons();
+    }
+    function ledgerAfter(msg) { const p = curProj(); p.savedAmount = Math.max(0, ledSum(p)); save(); renderProject(); renderLedger(); if (msg) toast(msg); }
+    function ledgerAdd() {
+      const p = curProj(); if (!p) return;
+      const amount = Number($('ledger-add-amount').value);
+      if (!Number.isFinite(amount) || amount === 0) return toast('請輸入不為 0 的金額');
+      if (ledSum(p) + amount < 0) return toast('這筆會讓總額小於 0');
+      p.history.push({ id: uid('e'), ts: Date.now(), date: $('ledger-add-date').value || todayStr(), amount, note: $('ledger-add-note').value.trim() });
+      $('ledger-add-amount').value = ''; $('ledger-add-note').value = '';
+      ledgerAfter('已新增');
+    }
+    function ledgerSave(eid) {
+      const p = curProj(); const e = p.history.find((x) => x.id === eid); if (!e) return;
+      const amount = Number($('led-amount').value);
+      if (!Number.isFinite(amount) || amount === 0) return toast('請輸入不為 0 的金額');
+      if (ledSum(p) - Number(e.amount || 0) + amount < 0) return toast('修改後總額會小於 0');
+      e.amount = amount; e.date = $('led-date').value || e.date; e.note = $('led-note').value.trim(); ledEdit = null;
+      ledgerAfter('已儲存修改');
+    }
+    function ledgerDel(eid) {
+      const p = curProj(); const e = p.history.find((x) => x.id === eid); if (!e) return;
+      if (ledSum(p) - Number(e.amount || 0) < 0) return toast('刪除後總額會小於 0，請先修改其他筆');
+      if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+      p.history = p.history.filter((x) => x.id !== eid);
+      ledgerAfter('已刪除');
+    }
+
+    // ==================== Ho-giah：每月每年總覽 + 各種存錢計畫 ====================
+    let hgYear = null;
+
+    // 每月花費走勢（長條＝當月花費，虛線＝當月預存，純 SVG）
+    function buildSpentTrend(rows, year) {
+      if (!rows.some((r) => r.hasSpent)) return '';
+      const pts = rows.map((r) => ({ m: r.c.um, spent: r.hasSpent ? r.spent : null, budget: r.budget }));
+      const vals = pts.flatMap((p) => [p.spent || 0, p.budget || 0]);
+      const maxV = Math.max(...vals, 1);
+      const raw = maxV / 4;
+      const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+      const n = raw / pow;
+      const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+      const hi = Math.ceil(maxV / step) * step;
+      const W = 320, H = 170, L = 44, R = 10, T = 14, B = 24;
+      const slot = (W - L - R) / pts.length;
+      const cx = (i) => L + slot * i + slot / 2;
+      const y = (v) => T + ((H - T - B) * (hi - v)) / hi;
+      const short = (v) => (Math.abs(v) >= 10000 ? (v / 10000).toFixed(v % 10000 === 0 ? 0 : 1) + '萬' : Math.round(v).toLocaleString());
+      let grid = '';
+      for (let v = 0; v <= hi + 1e-6; v += step) {
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#475569' : '#1E293B'}" stroke-width="1"/>` +
+          `<text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#94A3B8">${short(v)}</text>`;
+      }
+      const bw = Math.min(22, slot * 0.55);
+      const bars = pts.map((p, i) => p.spent === null ? '' :
+        `<rect x="${(cx(i) - bw / 2).toFixed(1)}" y="${y(p.spent).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y(0) - y(p.spent)).toFixed(1)}" rx="3" fill="#FBBF24" fill-opacity="0.9"/>` +
+        (pts.length <= 12 ? `<text x="${cx(i).toFixed(1)}" y="${(y(p.spent) - 4).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#FDE68A">${short(p.spent)}</text>` : '')).join('');
+      const budgetLine = pts.map((p, i) => (i ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + y(p.budget).toFixed(1)).join(' ');
+      const budgetDots = pts.map((p, i) => `<circle cx="${cx(i).toFixed(1)}" cy="${y(p.budget).toFixed(1)}" r="2.5" fill="#38BDF8"/>`).join('');
+      const xl = pts.map((p, i) => `<text x="${cx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#94A3B8">${p.m}月</text>`).join('');
+      return `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-white">${year} 年每月花費走勢</div>
+            <div class="flex items-center gap-3 text-[10px]">
+              <span class="text-amber-300"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 align-middle mr-1"></span>花費</span>
+              <span class="text-sky-300"><span class="inline-block w-3 border-t border-dashed border-sky-400 align-middle mr-1"></span>預存</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="每月花費走勢">
+            ${grid}${bars}
+            <path d="${budgetLine}" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>
+            ${budgetDots}${xl}
+          </svg>
+          <div class="text-[10px] text-slate-500">長條只畫有填「當月花費」的月份；虛線是當月的預存合計，可以看出花費有沒有超過預存。</div>
+        </div>`;
+    }
+
+    // 每月餘額走勢（各銀行餘額合計，純 SVG）
+    function buildBalanceTrend(rows, year) {
+      const pts = rows.filter((r) => r.balance !== 0 || r.balance === 0).map((r) => ({ m: r.c.um, v: r.balance }));
+      if (!pts.length) return '';
+      const maxV = Math.max(...pts.map((p) => p.v));
+      const minV = Math.min(0, ...pts.map((p) => p.v));
+      const niceStep = (range) => { const raw = range / 4; const pow = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / pow; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow; };
+      const step = niceStep(maxV - minV || 1);
+      const lo = Math.floor(minV / step) * step;
+      const hi = Math.ceil(maxV / step) * step || step;
+      const W = 320, H = 170, L = 44, R = 10, T = 14, B = 24;
+      const x = (i) => (pts.length === 1 ? L + (W - L - R) / 2 : L + ((W - L - R) * i) / (pts.length - 1));
+      const y = (v) => T + ((H - T - B) * (hi - v)) / (hi - lo);
+      const short = (v) => (Math.abs(v) >= 10000 ? (v / 10000).toFixed(v % 10000 === 0 ? 0 : 1) + '萬' : Math.round(v).toLocaleString());
+      let grid = '';
+      for (let v = lo; v <= hi + 1e-6; v += step) {
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#475569' : '#1E293B'}" stroke-width="1"/>` +
+          `<text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#94A3B8">${short(v)}</text>`;
+      }
+      const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+      const area = `${line} L${x(pts.length - 1).toFixed(1)} ${y(Math.max(lo, 0)).toFixed(1)} L${x(0).toFixed(1)} ${y(Math.max(lo, 0)).toFixed(1)} Z`;
+      const dots = pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3" fill="#E2E8F0"/>` +
+        (pts.length <= 12 ? `<text x="${x(i).toFixed(1)}" y="${(y(p.v) - 6).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#E2E8F0">${short(p.v)}</text>` : '')).join('');
+      const xl = pts.map((p, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#94A3B8">${p.m}月</text>`).join('');
+      const first = pts[0].v, last = pts[pts.length - 1].v, diff = last - first;
+      return `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-white">${year} 年每月餘額走勢</div>
+            <div class="text-[11px] font-mono ${diff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${diff >= 0 ? '+' : '-'}${fmt(Math.abs(diff))}</div>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="每月餘額走勢">
+            <defs><linearGradient id="balFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity="0.35"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></linearGradient></defs>
+            ${grid}
+            <path d="${area}" fill="url(#balFill)"/>
+            <path d="${line}" fill="none" stroke="#38BDF8" stroke-width="2"/>
+            ${dots}${xl}
+          </svg>
+          <div class="text-[10px] text-slate-500">各銀行「帳戶總餘額」合計；右上角是這一年第一個月到最後一個月的變化。</div>
+        </div>`;
+    }
+
+    // 每月儲蓄率 / 預存率走勢（純 SVG，不用額外套件）
+    function buildTrend(rows, year) {
+      if (!rows.length) return '';
+      const pts = rows.map((r) => {
+        const base = r.income + r.extra;
+        return {
+          m: r.c.um,
+          save: r.hasSpent && base > 0 ? ((base - r.spent) / base) * 100 : null,
+          alloc: r.income > 0 ? (r.budget / r.income) * 100 : null
+        };
+      });
+      const vals = [];
+      pts.forEach((p) => { if (p.save !== null) vals.push(p.save); if (p.alloc !== null) vals.push(p.alloc); });
+      if (!vals.length) return '';
+      const lo = Math.min(0, Math.floor(Math.min(...vals) / 20) * 20);
+      const hi = Math.max(100, Math.ceil(Math.max(...vals) / 20) * 20);
+      const W = 320, H = 160, L = 34, R = 10, T = 12, B = 24;
+      const x = (i) => (pts.length === 1 ? L + (W - L - R) / 2 : L + ((W - L - R) * i) / (pts.length - 1));
+      const y = (v) => T + ((H - T - B) * (hi - v)) / (hi - lo);
+      const step = hi - lo > 120 ? 50 : 20;
+      let grid = '';
+      for (let v = lo; v <= hi; v += step) {
+        grid += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#475569' : '#1E293B'}" stroke-width="1"/>` +
+          `<text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#94A3B8">${v}%</text>`;
+      }
+      const path = (key) => {
+        let d = '', pen = false;
+        pts.forEach((p, i) => {
+          if (p[key] === null) { pen = false; return; }
+          d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[key]).toFixed(1) + ' ';
+          pen = true;
+        });
+        return d;
+      };
+      const dots = (key, color, label) => pts.map((p, i) => p[key] === null ? '' :
+        `<circle cx="${x(i).toFixed(1)}" cy="${y(p[key]).toFixed(1)}" r="3" fill="${color}"/>` +
+        (label ? `<text x="${x(i).toFixed(1)}" y="${(y(p[key]) - 6).toFixed(1)}" text-anchor="middle" font-size="8" fill="${color}">${p[key].toFixed(0)}%</text>` : '')).join('');
+      const xl = pts.map((p, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#94A3B8">${p.m}月</text>`).join('');
+      return `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-white">${year} 年每月儲蓄率走勢</div>
+            <div class="flex items-center gap-3 text-[10px]">
+              <span class="text-emerald-300"><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>儲蓄率</span>
+              <span class="text-sky-300"><span class="inline-block w-3 border-t border-dashed border-sky-400 align-middle mr-1"></span>預存率</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="每月儲蓄率走勢">
+            ${grid}
+            <path d="${path('alloc')}" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="${path('save')}" fill="none" stroke="#34D399" stroke-width="2"/>
+            ${dots('alloc', '#38BDF8', false)}${dots('save', '#34D399', true)}${xl}
+          </svg>
+          <div class="text-[10px] text-slate-500">儲蓄率只畫有填「當月花費」的月份；預存率是每月預存 ÷ 收入。</div>
+        </div>`;
+    }
+    function selectHgYear(y) { hgYear = y; renderHogiah(); }
+
+    function renderHogiah() {
+      renderEmergency();
+      renderPlans();
+      const years = [...new Set(model.cols.map((c) => c.uy))].sort();
+      if (!years.length) { $('hg-years').innerHTML = ''; $('hg-overview').innerHTML = sectionEmpty; return; }
+      const thisYear = new Date().getFullYear();
+      if (hgYear === null || !years.includes(hgYear)) hgYear = years.includes(thisYear) ? thisYear : years[years.length - 1];
+      $('hg-years').innerHTML = years.map((y) =>
+        `<button type="button" onclick="selectHgYear(${y})" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${y === hgYear ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">${y} 年</button>`).join('');
+
+      const cols = model.cols.filter((c) => c.uy === hgYear);
+      const rows = cols.map((c) => {
+        const d = monthData(c.ci);
+        return { c, income: d.income.reduce((s, i) => s + i.v, 0), budget: sumTotals(d.budget), spent: sumTotals(d.spent), extra: sumTotals(d.extra), balance: sumTotals(d.balance), hasSpent: d.spent.length > 0 };
+      });
+      const income = rows.reduce((s, r) => s + r.income, 0);
+      const budget = rows.reduce((s, r) => s + r.budget, 0);
+      const spentRows = rows.filter((r) => r.hasSpent);
+      const spent = spentRows.reduce((s, r) => s + r.spent, 0);
+      const extra = rows.reduce((s, r) => s + r.extra, 0);
+      const endBal = rows.length ? rows[rows.length - 1].balance : 0;
+      const tile = (l, v, c) => `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">${l}</div><div class="text-base font-mono font-bold ${c} mt-1">${v}</div></div>`;
+
+      const active = S.projects.filter((p) => !p.completed);
+      const tt = active.reduce((s, p) => s + Math.max(0, Number(p.targetAmount || 0)), 0);
+      const tp = active.reduce((s, p) => s + Math.max(0, Number(p.savedAmount || 0)), 0);
+      const rp = tt > 0 ? Math.min(100, Math.round((tp / tt) * 100)) : 0;
+
+      const nowYm = new Date().getFullYear() * 12 + new Date().getMonth();
+
+      // 儲蓄率：只看有填「當月花費」的月份，（收入＋小確幸 − 花費）÷（收入＋小確幸）
+      const rateIncome = spentRows.reduce((s, r) => s + r.income + r.extra, 0);
+      const saveRate = rateIncome > 0 ? ((rateIncome - spent) / rateIncome) * 100 : null;
+      const allocRate = income > 0 ? (budget / income) * 100 : null;
+      const pctText = (v) => (v === null ? '—' : v.toFixed(1) + '%');
+
+      // 花費分類：依項目與銀行加總
+      const itemMap = {}, bankMap = {};
+      cols.forEach((c) => {
+        monthData(c.ci).spent.forEach((g) => {
+          bankMap[g.bank] = (bankMap[g.bank] || 0) + g.total;
+          g.items.forEach((i) => { itemMap[i.item] = (itemMap[i.item] || 0) + i.v; });
+        });
+      });
+      const palette = ['bg-sky-400', 'bg-emerald-400', 'bg-amber-400', 'bg-violet-400', 'bg-cyan-400', 'bg-orange-400', 'bg-lime-400', 'bg-slate-400'];
+      const sortedItems = Object.entries(itemMap).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const topItems = sortedItems.slice(0, 7);
+      const otherSum = sortedItems.slice(7).reduce((s, [, v]) => s + v, 0);
+      if (otherSum > 0) topItems.push(['其他', otherSum]);
+      const itemTotal = topItems.reduce((s, [, v]) => s + v, 0);
+      const sortedBanks = Object.entries(bankMap).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const bankTotal = sortedBanks.reduce((s, [, v]) => s + v, 0);
+      const catHtml = itemTotal > 0 ? `
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-3">
+          <div class="text-xs font-bold text-white">${hgYear} 年花費分類</div>
+          <div>
+            <div class="text-[11px] text-slate-400 mb-1">依銀行</div>
+            <div class="flex h-2.5 rounded-full overflow-hidden bg-slate-800">${sortedBanks.map(([b, v], i) => `<div class="${palette[i % palette.length]}" style="width:${(v / bankTotal) * 100}%"></div>`).join('')}</div>
+            <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[11px]">${sortedBanks.map(([b, v], i) => `<span class="text-slate-300"><span class="inline-block w-2 h-2 rounded-full ${palette[i % palette.length]} mr-1"></span>${esc(b)} ${Math.round((v / bankTotal) * 100)}%</span>`).join('')}</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-slate-400">依項目</div>
+            ${topItems.map(([name, v], i) => `
+              <div>
+                <div class="flex items-center justify-between text-[11px]"><span class="text-slate-200">${esc(name)}</span><span class="font-mono text-slate-100">${fmt(v)} <span class="text-slate-500">${Math.round((v / itemTotal) * 100)}%</span></span></div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${palette[i % palette.length]} rounded-full" style="width:${(v / itemTotal) * 100}%"></div></div>
+              </div>`).join('')}
+          </div>
+        </div>` : '<div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs text-slate-500">這一年還沒有「當月花費」資料，所以暫時沒有花費分類。</div>';
+      $('hg-overview').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${tile(hgYear + ' 年收入合計', fmt(income), 'text-emerald-300')}
+          ${tile('預存／儲蓄合計', fmt(budget), 'text-sky-300')}
+          ${tile('花費合計（有紀錄的月份）', fmt(spent), 'text-amber-300')}
+          ${tile('小確幸收入合計', fmt(extra), 'text-cyan-300')}
+          ${tile('儲蓄率（收入扣掉花費）', pctText(saveRate), saveRate !== null && saveRate < 0 ? 'text-rose-300' : 'text-emerald-300')}
+          ${tile('預存率（預存 ÷ 收入）', pctText(allocRate), 'text-sky-300')}
+        </div>
+        ${buildBalanceTrend(rows, hgYear)}
+        ${buildSpentTrend(rows, hgYear)}
+        ${buildTrend(rows, hgYear)}
+        ${catHtml}
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 text-xs flex items-center justify-between">
+          <span class="text-slate-400">年度最後一個月的各銀行餘額</span><span class="font-mono font-bold text-white">${fmt(endBal)}</span>
+        </div>
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs"><span class="text-slate-400">還款狀況（Project）</span><button type="button" onclick="switchTab('project')" class="text-sky-300 font-bold">查看 ›</button></div>
+          <div class="flex items-baseline justify-between text-xs"><span class="font-mono text-white">${fmt(tp)} / ${fmt(tt)}</span><span class="font-mono font-bold text-emerald-300">${rp}%</span></div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full" style="width:${rp}%"></div></div>
+        </div>
+        <div class="rounded-xl bg-slate-900/60 border border-slate-800 overflow-hidden">
+          <div class="grid grid-cols-5 gap-1 px-3 py-2 text-[10px] text-slate-400 border-b border-slate-800"><span>月份</span><span class="text-right">收入</span><span class="text-right">預存</span><span class="text-right">花費</span><span class="text-right">餘額</span></div>
+          ${rows.map((r) => `
+            <div class="grid grid-cols-5 gap-1 px-3 py-1.5 text-[11px] font-mono ${(r.c.uy * 12 + r.c.um - 1) === nowYm ? 'bg-sky-500/10' : ''}">
+              <span class="text-slate-200 font-sans">${r.c.um} 月</span>
+              <span class="text-right text-emerald-300">${fmt(r.income)}</span>
+              <span class="text-right text-sky-300">${fmt(r.budget)}</span>
+              <span class="text-right text-amber-300">${r.hasSpent ? fmt(r.spent) : '—'}</span>
+              <span class="text-right text-white">${fmt(r.balance)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="text-[10px] text-slate-500">資料來自 U-chinn 裡你輸入的紀錄；「花費」含現金分配（領出視為全部花掉）與你記錄的花費。儲蓄率＝（收入＋小確幸收入 − 花費）÷（收入＋小確幸收入）。</div>`;
+      lucide.createIcons();
+    }
+
+    // ----- 其他存錢計畫 -----
+    function planCalc(p) {
+      const gap = Math.max(0, Number(p.target || 0) - Number(p.current || 0));
+      const monthly = Number(p.monthly || 0);
+      const lines = [];
+      if (Number(p.target) > 0 && gap === 0) return { gap, done: true, lines: ['<span class="text-emerald-300 font-bold">🎉 已達標！</span>'] };
+      if (monthly > 0) {
+        const months = Math.ceil(gap / monthly);
+        const n = new Date();
+        const eta = new Date(n.getFullYear(), n.getMonth() + months, 1);
+        lines.push(`每月存 <b class="font-mono text-emerald-300">${fmt(monthly)}</b>，還需 <b class="text-white">${months}</b> 個月，預計 <b class="text-emerald-300">${eta.getFullYear()} 年 ${eta.getMonth() + 1} 月</b>達標`);
+      } else lines.push('<span class="text-amber-300">請填「每月存入」，才能估算達標時間</span>');
+      if (p.deadline) {
+        const left = Math.max(1, Math.ceil((new Date(p.deadline) - new Date(todayStr())) / (86400000 * 30.4)));
+        const need = Math.ceil(gap / left);
+        const ok = monthly >= need;
+        lines.push(`想在 ${esc(p.deadline)} 前達標，距今約 ${left} 個月，每月需存 <b class="font-mono ${ok ? 'text-emerald-300' : 'text-rose-300'}">${fmt(need)}</b>${ok ? '（目前的存法趕得上 ✅）' : '（目前的存法會來不及）'}`);
+      }
+      return { gap, done: false, lines };
+    }
+    function renderPlans() {
+      $('pl-list').innerHTML = S.plans.length ? S.plans.map((p) => {
+        const c = planCalc(p);
+        const pct = Number(p.target) > 0 ? Math.min(100, Math.round((Number(p.current || 0) / Number(p.target)) * 100)) : 0;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 text-base font-bold text-white break-words">${esc(p.name)}</div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editPlan('${p.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deletePlan('${p.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-300 border border-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between text-xs"><span class="text-slate-400">進度</span><span class="font-mono font-bold text-white">${fmt(p.current || 0)} / ${fmt(p.target)} <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">${pct}%</span></span></div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 rounded-full" style="width:${pct}%"></div></div>
+            <div class="text-xs text-slate-200 space-y-1">${c.lines.map((l) => `<div>${l}</div>`).join('')}</div>
+            <label class="flex items-center justify-between gap-2 text-[11px] text-slate-400">更新目前已存<input type="number" inputmode="decimal" value="${p.current || 0}" onchange="setPlanCurrent('${p.id}', this.value)" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-sky-400" /></label>
+          </div>`;
+      }).join('') : '<div class="glass-card rounded-2xl p-6 text-center text-slate-400 text-sm">還沒有其他計畫，可以在上面新增，例如旅行、進修、買房頭期款。</div>';
+      lucide.createIcons();
+    }
+    function submitPlan(e) {
+      e.preventDefault();
+      const id = $('pl-edit-id').value;
+      const name = $('pl-name').value.trim(), target = Number($('pl-target').value);
+      if (!name) return toast('請填寫計畫名稱');
+      if (!Number.isFinite(target) || target <= 0) return toast('請填寫大於 0 的目標金額');
+      const data = { name, target, current: Number($('pl-current').value) || 0, monthly: Number($('pl-monthly').value) || 0, deadline: $('pl-deadline').value || '' };
+      if (id) { const p = S.plans.find((x) => x.id === id); if (p) Object.assign(p, data); toast('已更新計畫'); }
+      else { S.plans.push(Object.assign({ id: uid('pl') }, data)); toast('已新增計畫'); }
+      save(); cancelEditPlan(); renderPlans();
+    }
+    function editPlan(id) {
+      const p = S.plans.find((x) => x.id === id); if (!p) return;
+      $('pl-edit-id').value = p.id; $('pl-name').value = p.name; $('pl-target').value = p.target; $('pl-current').value = p.current || 0;
+      $('pl-monthly').value = p.monthly || ''; $('pl-deadline').value = p.deadline || '';
+      $('pl-form-title').textContent = '修改計畫：' + p.name; $('pl-submit-btn').textContent = '儲存修改'; $('pl-cancel-btn').classList.remove('hidden');
+      $('pl-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function cancelEditPlan() {
+      ['pl-edit-id', 'pl-name', 'pl-target', 'pl-current', 'pl-monthly', 'pl-deadline'].forEach((i) => { $(i).value = ''; });
+      $('pl-form-title').textContent = '新增計畫'; $('pl-submit-btn').textContent = '新增計畫'; $('pl-cancel-btn').classList.add('hidden');
+    }
+    function deletePlan(id) {
+      const p = S.plans.find((x) => x.id === id);
+      if (!p || !confirm(`確定要刪除「${p.name}」嗎？`)) return;
+      S.plans = S.plans.filter((x) => x.id !== id); save(); renderPlans();
+    }
+    function setPlanCurrent(id, v) {
+      const p = S.plans.find((x) => x.id === id); if (!p) return;
+      p.current = Number(v) || 0; save(); renderPlans(); toast('已更新');
+    }
+
+    // ==================== hay-gwan：願望清單 ====================
+    const BAL_PREFIX = '__manual';
+    function balanceKeys() {
+      const seen = {}, out = [];
+      model.rows.filter((r) => r.section === 'balance').forEach((r) => {
+        const k = r.bank + '|' + r.item;
+        if (!seen[k]) { seen[k] = 1; out.push({ key: k, label: `${r.bank} ${r.item}` }); }
+      });
+      return out;
+    }
+    function balanceAt(key, ci) {
+      const r = model.rows.find((x) => x.section === 'balance' && (x.bank + '|' + x.item) === key);
+      return r && r.vals[ci] !== undefined ? r.vals[ci] : null;
+    }
+    function fillWishSource() {
+      const sel = $('wish-source'); const keep = sel.value;
+      sel.innerHTML = '<option value="">（不連結）</option><option value="' + BAL_PREFIX + '">手動輸入已存金額</option>' +
+        balanceKeys().map((o) => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join('');
+      sel.value = keep || '';
+      if (sel.value !== (keep || '')) sel.value = '';
+      toggleManualSaved();
+    }
+    function toggleManualSaved() { $('wish-manual-wrap').classList.toggle('hidden', $('wish-source').value !== BAL_PREFIX); }
+
+    function renderWish() {
+      fillWishSource();
+      const curCi = curColIdx();
+      const cum = {};
+      const active = S.wishes.filter((w) => !w.done);
+      $('wish-list').innerHTML = active.length ? active.map((w) => {
+        let bal = null, need = w.price, can = false, srcLabel = '未連結資金來源', eta = '';
+        if (w.source === BAL_PREFIX) { bal = Number(w.manual || 0); can = bal >= w.price; srcLabel = '手動輸入已存金額'; }
+        else if (w.source) {
+          bal = balanceAt(w.source, curCi);
+          cum[w.source] = (cum[w.source] || 0) + w.price;
+          need = cum[w.source];
+          srcLabel = w.source.replace('|', ' ');
+          if (bal === null) { srcLabel += '（U-chinn 的餘額裡找不到這一項）'; bal = 0; }
+          can = bal >= need;
+          if (!can) {
+            const hit = model.cols.find((c) => c.ci >= curCi && (balanceAt(w.source, c.ci) || 0) >= need);
+            eta = hit ? `依你記錄的餘額預估 ${hit.uy} 年 ${hit.um} 月可以買` : '依目前記錄的月份，還看不到何時存得夠';
+          }
+        }
+        const pct = bal !== null && need > 0 ? Math.min(100, Math.round((bal / need) * 100)) : 0;
+        const gap = Math.max(0, need - (bal || 0));
+        const status = w.source === ''
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">請選資金來源</span>'
+          : can ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ 可以買了</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">🔒 還不能買</span>';
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 border ${can ? 'border-emerald-500/30' : 'border-slate-800/90'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0"><div class="text-base font-bold text-white break-words">${esc(w.name)}</div>${w.note ? `<div class="text-[11px] text-slate-400">${esc(w.note)}</div>` : ''}</div>
+              ${status}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">金額</div><div class="text-xs font-mono font-bold text-amber-300 mt-0.5">${fmt(w.price)}</div></div>
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">${esc(srcLabel)}</div><div class="text-xs font-mono font-bold text-sky-300 mt-0.5">${bal === null ? '—' : fmt(bal)}</div></div>
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">還差</div><div class="text-xs font-mono font-bold ${gap ? 'text-rose-300' : 'text-emerald-300'} mt-0.5">${fmt(gap)}</div></div>
+            </div>
+            ${w.source ? `<div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${can ? 'bg-emerald-400' : 'bg-gradient-to-r from-sky-500 to-cyan-400'} rounded-full" style="width:${pct}%"></div></div>` : ''}
+            ${w.source && need !== w.price ? `<div class="text-[10px] text-slate-500">這一項前面還有其他願望要先扣，需累計 ${fmt(need)}</div>` : ''}
+            ${eta ? `<div class="text-[11px] text-amber-200/90">${esc(eta)}</div>` : ''}
+            ${w.source === BAL_PREFIX ? `<label class="block text-[11px] text-slate-400">已存金額<input type="number" inputmode="decimal" value="${w.manual || 0}" onchange="setWishManual('${w.id}', this.value)" class="ml-2 w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-sky-400" /></label>` : ''}
+            <div class="flex items-center justify-end gap-2 pt-1">
+              ${can && w.source ? `<button type="button" onclick="buyWish('${w.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">✅ 買了</button>` : ''}
+              <button type="button" onclick="editWish('${w.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="deleteWish('${w.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-300 border border-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">還沒有願望，先在上面新增一個吧 ✨</div>';
+
+      const done = S.wishes.filter((w) => w.done);
+      $('wish-done').innerHTML = done.length ? `
+        <details class="glass-card rounded-2xl p-4"><summary class="text-sm font-bold text-emerald-300">✅ 已買到 (${done.length})</summary>
+          <div class="mt-3 space-y-2">${done.map((w) => `
+            <div class="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+              <span class="text-slate-200 min-w-0 truncate">${esc(w.name)} <span class="text-slate-500">${esc(w.doneAt || '')}</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-slate-300">${fmt(w.price)}</span>
+                <button type="button" onclick="unbuyWish('${w.id}')" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px]">還原</button>
+                <button type="button" onclick="deleteWish('${w.id}')" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-rose-300">刪除</button></span>
+            </div>`).join('')}</div></details>` : '';
+      lucide.createIcons();
+    }
+    function submitWish(e) {
+      e.preventDefault();
+      const id = $('wish-edit-id').value;
+      const name = $('wish-name').value.trim(), price = Number($('wish-price').value);
+      if (!name) return toast('請填寫想要的東西');
+      if (!Number.isFinite(price) || price <= 0) return toast('請填寫大於 0 的金額');
+      const data = { name, price, source: $('wish-source').value, manual: Number($('wish-manual').value) || 0, note: $('wish-note').value.trim() };
+      if (id) { const w = S.wishes.find((x) => x.id === id); if (w) Object.assign(w, data); toast('已更新'); }
+      else { S.wishes.push(Object.assign({ id: uid('w'), done: false }, data)); toast('已加入願望清單'); }
+      save(); cancelEditWish(); renderWish();
+    }
+    function editWish(id) {
+      const w = S.wishes.find((x) => x.id === id); if (!w) return;
+      $('wish-edit-id').value = w.id; $('wish-name').value = w.name; $('wish-price').value = w.price;
+      $('wish-source').value = w.source || ''; $('wish-manual').value = w.manual || ''; $('wish-note').value = w.note || '';
+      toggleManualSaved(); $('wish-submit-btn').textContent = '儲存修改'; $('wish-cancel-btn').classList.remove('hidden');
+      $('wish-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function cancelEditWish() {
+      ['wish-edit-id', 'wish-name', 'wish-price', 'wish-manual', 'wish-note'].forEach((i) => { $(i).value = ''; });
+      $('wish-source').value = ''; toggleManualSaved();
+      $('wish-submit-btn').textContent = '加入願望清單'; $('wish-cancel-btn').classList.add('hidden');
+    }
+    function deleteWish(id) {
+      const w = S.wishes.find((x) => x.id === id);
+      if (!w || !confirm(`確定要刪除「${w.name}」嗎？`)) return;
+      S.wishes = S.wishes.filter((x) => x.id !== id); save(); renderWish();
+    }
+    function buyWish(id) { const w = S.wishes.find((x) => x.id === id); if (!w) return; w.done = true; w.doneAt = todayStr(); save(); renderWish(); toast('🎉 買到了！記得到 U-chinn 把這筆花費記上去'); }
+    function unbuyWish(id) { const w = S.wishes.find((x) => x.id === id); if (!w) return; w.done = false; delete w.doneAt; save(); renderWish(); }
+    function setWishManual(id, v) { const w = S.wishes.find((x) => x.id === id); if (!w) return; w.manual = Number(v) || 0; save(); renderWish(); }
+
+    // ==================== Tau-tsu：投資（基金 / 股票）====================
+    const TYPE_COLOR = { '基金': ['bg-sky-400', 'text-sky-300'], '股票': ['bg-emerald-400', 'text-emerald-300'], '其他': ['bg-violet-400', 'text-violet-300'] };
+    const pl = (i) => Number(i.value || 0) - Number(i.cost || 0);
+    function renderInvest() {
+      const items = S.invest;
+      const cost = items.reduce((s, i) => s + Number(i.cost || 0), 0);
+      const value = items.reduce((s, i) => s + Number(i.value || 0), 0);
+      const gain = value - cost;
+      const rate = cost > 0 ? (gain / cost) * 100 : 0;
+      const tile = (l, v, c) => `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">${l}</div><div class="text-base font-mono font-bold ${c} mt-1">${v}</div></div>`;
+      $('inv-kpi').innerHTML = tile('累計投入成本', fmt(cost), 'text-amber-300') + tile('目前市值', fmt(value), 'text-sky-300') +
+        tile('損益', (gain >= 0 ? '+' : '') + fmt(gain), gain >= 0 ? 'text-emerald-300' : 'text-rose-300') +
+        tile('報酬率', (rate >= 0 ? '+' : '') + rate.toFixed(2) + '%', rate >= 0 ? 'text-emerald-300' : 'text-rose-300');
+      const types = ['基金', '股票', '其他'];
+      const sums = types.map((t) => ({ t, v: items.filter((i) => i.type === t).reduce((s, i) => s + Number(i.value || 0), 0) })).filter((x) => x.v > 0);
+      $('inv-alloc').innerHTML = value > 0 ? `
+        <div class="space-y-1.5"><div class="text-[11px] text-slate-400">市值配置</div>
+          <div class="flex h-2.5 rounded-full overflow-hidden bg-slate-800">${sums.map((x) => `<div class="${TYPE_COLOR[x.t][0]}" style="width:${(x.v / value) * 100}%"></div>`).join('')}</div>
+          <div class="flex flex-wrap gap-x-3 text-[11px]">${sums.map((x) => `<span class="${TYPE_COLOR[x.t][1]}">${x.t} ${Math.round((x.v / value) * 100)}%</span>`).join('')}</div></div>` : '';
+      $('inv-list').innerHTML = items.length ? items.map((i) => {
+        const g = pl(i), r = Number(i.cost) > 0 ? (g / Number(i.cost)) * 100 : 0;
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex items-center gap-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 ${(TYPE_COLOR[i.type] || TYPE_COLOR['其他'])[1]}">${esc(i.type)}</span><span class="text-base font-bold text-white break-words">${esc(i.name)}</span></div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editInvest('${i.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteInvest('${i.id}')" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-300 border border-slate-700"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">投入成本</div><div class="text-xs font-mono font-bold text-amber-300 mt-0.5">${fmt(i.cost)}</div></div>
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">目前市值</div><div class="text-xs font-mono font-bold text-sky-300 mt-0.5">${fmt(i.value)}</div></div>
+              <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800/80"><div class="text-[10px] text-slate-400">損益</div><div class="text-xs font-mono font-bold ${g >= 0 ? 'text-emerald-300' : 'text-rose-300'} mt-0.5">${g >= 0 ? '+' : ''}${fmt(g)}<br><span class="text-[10px]">${r >= 0 ? '+' : ''}${r.toFixed(2)}%</span></div></div>
+            </div>
+            <label class="flex items-center justify-between gap-2 text-[11px] text-slate-400">快速更新市值<input type="number" inputmode="decimal" value="${i.value}" onchange="setInvestValue('${i.id}', this.value)" class="w-36 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-sky-400" /></label>
+          </div>`;
+      }).join('') : '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">還沒有投資項目，請在上面新增基金或股票。</div>';
+      lucide.createIcons();
+    }
+    function submitInvest(e) {
+      e.preventDefault();
+      const id = $('inv-edit-id').value;
+      const name = $('inv-name').value.trim(), cost = Number($('inv-cost').value);
+      const vRaw = $('inv-value').value.trim();
+      if (!name) return toast('請填寫名稱或代號');
+      if (!Number.isFinite(cost) || cost < 0) return toast('請填寫投入成本');
+      const value = vRaw === '' ? cost : Number(vRaw);
+      const data = { type: $('inv-type').value, name, cost, value, updatedAt: todayStr() };
+      if (id) { const i = S.invest.find((x) => x.id === id); if (i) Object.assign(i, data); toast('已更新'); }
+      else { S.invest.push(Object.assign({ id: uid('i') }, data)); toast('已新增投資項目'); }
+      save(); cancelEditInvest(); renderInvest();
+    }
+    function editInvest(id) {
+      const i = S.invest.find((x) => x.id === id); if (!i) return;
+      $('inv-edit-id').value = i.id; $('inv-type').value = i.type; $('inv-name').value = i.name; $('inv-cost').value = i.cost; $('inv-value').value = i.value;
+      $('inv-form-title').textContent = '修改：' + i.name; $('inv-submit-btn').textContent = '儲存修改'; $('inv-cancel-btn').classList.remove('hidden');
+      $('inv-name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function cancelEditInvest() {
+      ['inv-edit-id', 'inv-name', 'inv-cost', 'inv-value'].forEach((i) => { $(i).value = ''; });
+      $('inv-form-title').textContent = '新增投資項目'; $('inv-submit-btn').textContent = '新增投資項目'; $('inv-cancel-btn').classList.add('hidden');
+    }
+    function deleteInvest(id) {
+      const i = S.invest.find((x) => x.id === id);
+      if (!i || !confirm(`確定要刪除「${i.name}」嗎？`)) return;
+      S.invest = S.invest.filter((x) => x.id !== id); save(); renderInvest();
+    }
+    function setInvestValue(id, v) {
+      const i = S.invest.find((x) => x.id === id); if (!i) return;
+      i.value = Number(v) || 0; i.updatedAt = todayStr(); save(); renderInvest(); toast('已更新市值');
+    }
+
+    // ==================== 啟動 ====================
+    setupPwaAssets();
+    applyAllRecurring();
+    rebuildModel();
+    initSwipe();
+    switchTab('uchinn');
+    renderAll();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
