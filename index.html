@@ -362,6 +362,21 @@
     </div>
   </div>
 
+  <!-- 各項花費走勢 Modal -->
+  <div id="spent-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card w-full max-w-md max-h-[90vh] rounded-3xl p-5 flex flex-col border border-amber-500/30">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="sd-title" class="text-base font-bold text-white">各項花費每月走勢</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">每個項目一張圖，含分配到現金的金額</p>
+        </div>
+        <button type="button" onclick="closeSpentDetail()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="sd-chips" class="mt-3 flex flex-wrap gap-1.5"></div>
+      <div id="sd-list" class="mt-3 space-y-3 overflow-y-auto overflow-x-hidden pr-1"></div>
+    </div>
+  </div>
+
   <!-- 新增 / 修改紀錄 Modal -->
   <div id="rec-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
     <div class="glass-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3 border border-sky-500/30">
@@ -640,7 +655,7 @@
     }
 
     // 點視窗外面（暗色區域）關閉：按下與放開都要在外面
-    const MODAL_CLOSERS = { 'settings-modal': () => closeSettings(), 'ledger-modal': () => closeLedger(), 'done-modal': () => closeDone(), 'rec-modal': () => closeRec() };
+    const MODAL_CLOSERS = { 'settings-modal': () => closeSettings(), 'ledger-modal': () => closeLedger(), 'done-modal': () => closeDone(), 'rec-modal': () => closeRec(), 'spent-detail-modal': () => closeSpentDetail() };
     let downTarget = null;
     document.addEventListener('pointerdown', (e) => { downTarget = e.target; });
     document.addEventListener('click', (e) => {
@@ -1290,13 +1305,13 @@
       return `
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <div class="text-xs font-bold text-white">${year} 年每月花費走勢</div>
+            <button type="button" onclick="openSpentDetail()" class="text-xs font-bold text-white flex items-center gap-1.5">${year} 年每月花費走勢 <span class="text-sky-300 text-[11px] font-normal">點進去看各項細項 ›</span></button>
             <div class="flex items-center gap-3 text-[10px]">
               <span class="text-amber-300"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 align-middle mr-1"></span>花費</span>
               <span class="text-sky-300"><span class="inline-block w-3 border-t border-dashed border-sky-400 align-middle mr-1"></span>預存</span>
             </div>
           </div>
-          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="每月花費走勢">
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto cursor-pointer" role="img" aria-label="每月花費走勢" onclick="openSpentDetail()">
             ${grid}${bars}
             <path d="${budgetLine}" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>
             ${budgetDots}${xl}
@@ -1581,6 +1596,64 @@
     function setPlanCurrent(id, v) {
       const p = S.plans.find((x) => x.id === id); if (!p) return;
       p.current = Number(v) || 0; save(); renderPlans(); toast('已更新');
+    }
+
+    // ----- 各項花費每月走勢（點花費走勢圖進入）-----
+    let sdFilter = 'all';
+    function spentSeries() {
+      const cols = model.cols.filter((c) => c.uy === hgYear);
+      const map = {};
+      cols.forEach((c, i) => {
+        monthData(c.ci).spent.forEach((g) => g.items.forEach((it) => {
+          const k = g.bank + '|' + it.item;
+          if (!map[k]) map[k] = { bank: g.bank, item: it.item, vals: cols.map(() => 0) };
+          map[k].vals[i] += it.v;
+        }));
+      });
+      const sum = (x) => x.vals.reduce((s, v) => s + v, 0);
+      const list = Object.values(map).filter((x) => sum(x) !== 0).sort((a, b) => sum(b) - sum(a));
+      return { cols, list, sum };
+    }
+    function openSpentDetail() {
+      sdFilter = 'all';
+      renderSpentDetail();
+      const m = $('spent-detail-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeSpentDetail() { const m = $('spent-detail-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function setSdFilter(a) { sdFilter = a; renderSpentDetail(); }
+    function renderSpentDetail() {
+      const { cols, list, sum } = spentSeries();
+      $('sd-title').textContent = hgYear + ' 年各項花費每月走勢';
+      const banks = [...new Set(list.map((x) => x.bank))];
+      const chip = (v, label) => `<button type="button" onclick="setSdFilter('${esc(v)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${sdFilter === v ? 'bg-amber-500/20 border-amber-400 text-amber-100' : 'bg-slate-900 border-slate-800 text-slate-400'}">${esc(label)}</button>`;
+      $('sd-chips').innerHTML = chip('all', '全部') + banks.map((b) => chip(b, b)).join('');
+      const shown = list.filter((x) => sdFilter === 'all' || x.bank === sdFilter);
+      if (!shown.length) { $('sd-list').innerHTML = '<div class="text-center text-sm text-slate-500 py-8">這一年還沒有花費紀錄</div>'; return; }
+      $('sd-list').innerHTML = shown.map((x) => {
+        const max = Math.max(...x.vals, 1);
+        const W = 240, H = 70, L = 4, R = 4, T = 8, B = 16;
+        const slot = (W - L - R) / cols.length;
+        const bw = Math.min(16, slot * 0.6);
+        const bars = cols.map((c, i) => {
+          const v = x.vals[i];
+          const h = v > 0 ? Math.max(2, ((H - T - B) * v) / max) : 0;
+          const cx = L + slot * i + slot / 2;
+          return `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#FBBF24" fill-opacity="0.9"/>` +
+            `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="7" fill="#94A3B8">${c.um}</text>`;
+        }).join('');
+        const active = x.vals.filter((v) => v > 0).length || 1;
+        const total = sum(x);
+        return `
+          <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="text-sm font-bold text-white min-w-0 truncate">${acctIcon(x.bank)} ${esc(x.bank)}・${esc(x.item)}</div>
+              <div class="text-right shrink-0"><div class="font-mono font-bold text-amber-300 text-sm">${fmt(total)}</div><div class="text-[10px] text-slate-500">平均 ${fmt(total / active)} / 月</div></div>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="${esc(x.item)} 每月花費">${bars}</svg>
+            <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] font-mono text-slate-400">${cols.map((c, i) => x.vals[i] ? `<span>${c.um}月 <span class="text-slate-200">${fmt(x.vals[i])}</span></span>` : '').join('')}</div>
+          </div>`;
+      }).join('');
     }
 
     // ==================== hay-gwan：願望清單 ====================
