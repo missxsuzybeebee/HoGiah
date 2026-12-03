@@ -366,13 +366,11 @@
         <div id="rec-types" class="flex flex-wrap gap-2"></div>
         <div id="rec-hint" class="text-[11px] text-slate-500 mt-1"></div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <label class="block text-xs text-slate-300">月份
-          <input type="month" id="rec-month" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
-        <div>
-          <div class="flex items-center justify-between mb-1"><span class="text-xs text-slate-300">帳戶（銀行／現金）</span><button type="button" onclick="addBankPrompt()" class="text-[11px] text-sky-300 font-bold">＋ 新增銀行</button></div>
-          <select id="rec-account" onchange="renderRecChips()" class="w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none"></select>
-        </div>
+      <label class="block text-xs text-slate-300">月份
+        <input type="month" id="rec-month" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs text-slate-300">帳戶（銀行／現金）</span><button type="button" onclick="addBankPrompt()" class="text-[11px] text-sky-300 font-bold shrink-0">＋ 新增銀行</button></div>
+        <select id="rec-account" onchange="renderRecChips()" class="w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"></select>
       </div>
       <label class="block text-xs text-slate-300">項目名稱 <span class="text-rose-400">*</span>
         <input type="text" id="rec-item" list="item-list" maxlength="30" placeholder="例如：房租、旅行、儲蓄" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
