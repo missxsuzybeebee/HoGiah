@@ -96,10 +96,11 @@
         </div>
         <div class="flex items-center gap-2 min-w-0">
           <h1 class="text-lg font-black tracking-tight text-white">HoGiah</h1>
-          <span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-mono font-bold text-sky-300 tracking-wider">MONEY</span>
+          <span class="hidden sm:inline-block px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-mono font-bold text-sky-300 tracking-wider">MONEY</span>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <a href="#" onclick="return openPiggy()" title="開啟 UMe 的小豬豬" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 text-xs font-bold flex items-center gap-1">🐷<span>小豬豬</span></a>
         <button type="button" onclick="openSettings()" title="設定" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
@@ -333,6 +334,9 @@
       <label class="block text-xs text-slate-300">底部「Sheet」按鈕要開啟的試算表（網址或 ID）
         <input type="text" id="set-sheet" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none" />
       </label>
+      <label class="block text-xs text-slate-300">UMe 網址（上方「🐷 小豬豬」按鈕會開到這裡的小豬豬分頁）
+        <input type="text" id="set-piggy" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none" />
+      </label>
       <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold">儲存</button>
 
       <div class="pt-2 border-t border-slate-800 space-y-2">
@@ -455,6 +459,7 @@
   <script>
     // ==================== 基本工具與狀態 ====================
     const LS_KEY = 'hogiah_state_v1';
+    const DEFAULT_PIGGY_URL = 'https://missxsuzybeebee.github.io/life-tracker/';
     const DEFAULT_SHEET_ID = '15o-cUUwagtu-YXsQVcHxgTRoT4doymgL2NErNXNwxeI';
 
     const DEFAULT_ACCOUNT_DEFS = [['現金', 'cash'], ['富邦', 'bank'], ['台新', 'bank'], ['遠東', 'bank'], ['中信', 'bank'], ['元大', 'bank'], ['Bankee', 'bank'], ['New bank', 'bank']];
@@ -478,7 +483,7 @@
         projects: [], plans: [], emergency: { target: 0, current: 0, monthly: 0 }, wishes: [], invest: [],
         records: [], recurring: [], skipRec: {}, accounts: defaultAccounts()
       };
-      const out = Object.assign(base, s, { settings: Object.assign({ sheetId: DEFAULT_SHEET_ID }, s.settings || {}) });
+      const out = Object.assign(base, s, { settings: Object.assign({ sheetId: DEFAULT_SHEET_ID, piggyUrl: DEFAULT_PIGGY_URL }, s.settings || {}) });
       if (!Array.isArray(out.accounts) || !out.accounts.length) out.accounts = base.accounts;
       if (out.accounts.length === 1 && out.accounts[0].id === 'acc_cash' && !out.records.length) out.accounts = defaultAccounts();
       if (!Array.isArray(out.recurring)) out.recurring = [];
@@ -597,17 +602,27 @@
     // ==================== 設定（試算表連結、帳戶、備份）====================
     function openSettings() {
       $('set-sheet').value = S.settings.sheetId;
+      $('set-piggy').value = S.settings.piggyUrl || DEFAULT_PIGGY_URL;
       renderAccounts();
       renderRecurring();
       const m = $('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
       lucide.createIcons();
     }
     function closeSettings() { const m = $('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    // 開啟 UMe 的小豬豬分頁（同網域，在同一個視窗開啟，主畫面 App 裡也不會跳去瀏覽器）
+    function openPiggy() {
+      const base = String(S.settings.piggyUrl || DEFAULT_PIGGY_URL).replace(/#.*$/, '');
+      location.href = base + '#vault&back=' + encodeURIComponent(location.origin + location.pathname);
+      return false;
+    }
     function saveSettings() {
       let sid = $('set-sheet').value.trim();
       const m = sid.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (m) sid = m[1];
       S.settings.sheetId = sid || DEFAULT_SHEET_ID;
+      let pu = $('set-piggy').value.trim();
+      if (pu && !/^https?:\/\//i.test(pu)) pu = 'https://' + pu;
+      S.settings.piggyUrl = pu || DEFAULT_PIGGY_URL;
       save(); rebuildModel(); toast('已儲存'); closeSettings();
     }
     function renderAccounts() {
