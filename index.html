@@ -375,8 +375,10 @@
         <div id="rec-types" class="flex flex-wrap gap-2"></div>
         <div id="rec-hint" class="text-[11px] text-slate-500 mt-1"></div>
       </div>
-      <label class="block text-xs text-slate-300">月份
+      <label id="rec-month-wrap" class="block text-xs text-slate-300">月份
         <input type="month" id="rec-month" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+      <label id="rec-date-wrap" class="hidden block text-xs text-slate-300">日期（年／月／日）
+        <input type="date" id="rec-date" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
       <div>
         <div class="flex items-center justify-between gap-2 mb-1"><span class="text-xs text-slate-300">帳戶（銀行／現金）</span><button type="button" onclick="addBankPrompt()" class="text-[11px] text-sky-300 font-bold shrink-0">＋ 新增銀行</button></div>
         <select id="rec-account" onchange="renderRecChips()" class="w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"></select>
@@ -697,7 +699,7 @@
         <div class="flex items-center justify-between gap-2 text-xs py-1 ${dim ? 'opacity-60' : ''}">
           <div class="min-w-0">
             <div class="text-slate-200 truncate">${esc(r.item)}${r.tpl ? ' <span class="text-[9px] text-sky-300">固定</span>' : ''}</div>
-            ${r.note ? `<div class="text-[10px] text-slate-500 truncate">${esc(r.note)}</div>` : ''}
+            ${(r.date || r.note) ? `<div class="text-[10px] text-slate-500 truncate">${r.date ? esc(r.date.slice(5).replace('-', '/')) + (r.note ? '　' : '') : ''}${esc(r.note || '')}</div>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-mono text-slate-100">${fmt(r.amount)}</span>
@@ -723,7 +725,7 @@
         });
       }
       accNames.forEach((n) => {
-        const recs = list.filter((r) => r.account === n);
+        const recs = list.filter((r) => r.account === n).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
         const cashSpent = type === 'spent' && isCashName(n);
         const sub = cashSpent ? 0 : recs.reduce((s, r) => s + Number(r.amount || 0), 0);
         body += `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
@@ -774,6 +776,8 @@
 
     // ----- 新增 / 修改 / 刪除紀錄 -----
     let recType = 'budget';
+    const hasDate = (t) => t === 'spent' || t === 'extra';
+    function defaultDateFor(ym) { return ym === todayStr().slice(0, 7) ? todayStr() : ym + '-01'; }
     function setRecType(t) {
       recType = t;
       $('rec-types').innerHTML = TYPES.map((x) => {
@@ -782,6 +786,11 @@
       }).join('');
       $('rec-hint').textContent = TYPE_META[t].hint + (t === 'budget' ? '（分配到「現金」的金額會直接算花費）' : '');
       $('rec-rec-wrap').classList.toggle('hidden', t === 'balance');
+      // 花費、小確幸：記到「年月日」；其他類型只記月份
+      $('rec-month-wrap').classList.toggle('hidden', hasDate(t));
+      $('rec-date-wrap').classList.toggle('hidden', !hasDate(t));
+      if (hasDate(t) && !$('rec-date').value) $('rec-date').value = defaultDateFor($('rec-month').value || ymOfCi(selCi));
+      if (!hasDate(t) && $('rec-date').value) $('rec-month').value = $('rec-date').value.slice(0, 7);
       const items = [...new Set(S.records.filter((r) => r.type === t).map((r) => r.item))];
       $('item-list').innerHTML = items.map((i) => `<option value="${esc(i)}"></option>`).join('');
     }
@@ -813,6 +822,7 @@
       $('rec-id').value = r ? r.id : '';
       $('rec-title').textContent = r ? '修改紀錄' : '新增紀錄';
       $('rec-month').value = r ? r.ym : ymOfCi(selCi);
+      $('rec-date').value = r && r.date ? r.date : defaultDateFor(r ? r.ym : ymOfCi(selCi));
       renderRecAccounts(r ? r.account : '');
       $('rec-item').value = r ? r.item : '';
       $('rec-amount').value = r ? r.amount : '';
@@ -826,7 +836,9 @@
     function closeRec() { const m = $('rec-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function saveRec() {
       const id = $('rec-id').value;
-      const ym = $('rec-month').value || ymOfCi(selCi);
+      const withDate = hasDate(recType);
+      const date = withDate ? ($('rec-date').value || defaultDateFor($('rec-month').value || ymOfCi(selCi))) : '';
+      const ym = withDate ? date.slice(0, 7) : ($('rec-month').value || ymOfCi(selCi));
       const account = $('rec-account').value;
       const item = $('rec-item').value.trim();
       const amount = Number($('rec-amount').value);
@@ -834,7 +846,7 @@
       if (!item) return toast('請填寫項目名稱');
       if (!Number.isFinite(amount) || amount === 0) return toast('請填寫不為 0 的金額');
       const note = $('rec-note').value.trim();
-      const data = { type: recType, ym, account, item, amount, note };
+      const data = { type: recType, ym, date, account, item, amount, note };
       const wantRec = recType !== 'balance' && $('rec-rec').checked;
       let r = id ? S.records.find((x) => x.id === id) : null;
       if (r) Object.assign(r, data);
