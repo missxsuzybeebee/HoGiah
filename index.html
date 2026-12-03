@@ -50,6 +50,15 @@
     input, select, textarea { box-sizing: border-box; max-width: 100%; }
     input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 42px; -webkit-appearance: none; appearance: none; }
     input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(0.8); cursor: pointer; }
+    /* 月份 / 日期欄位：iPhone Safari 會用自己的寬度，強制縮進框內 */
+    input[type="month"], input[type="date"] {
+      display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 42px;
+      -webkit-appearance: none; appearance: none; text-align: left; overflow: hidden;
+    }
+    input[type="month"]::-webkit-date-and-time-value, input[type="date"]::-webkit-date-and-time-value { text-align: left; min-width: 0; }
+    input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(0.8); cursor: pointer; margin-left: 0; }
+    label { min-width: 0; }
+    #rec-modal .glass-card { overflow-x: hidden; }
     details > summary { list-style: none; cursor: pointer; }
     details > summary::-webkit-details-marker { display: none; }
     details[open] .chev { transform: rotate(90deg); }
