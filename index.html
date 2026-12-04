@@ -832,9 +832,9 @@
       return S.records.filter((r) => r.type === type && r.ym === ym).reduce((s, r) => s + Number(r.amount || 0), 0);
     }
     function balanceGroupsHtml(d) {
-      return d.balance.map((g) => `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
-          <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${g.bank === '未分配' ? '💰' : acctIcon(g.bank)} ${esc(g.bank)}</span><span class="font-mono font-bold text-sm ${g.total < 0 ? 'text-rose-300' : 'text-white'}">${fmt(g.total)}</span></summary>
-          <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}${i.man ? ' <span class="text-[9px] text-amber-300">含初始金額</span>' : ''}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(i.v)}</span></div>`).join('')}</div></details>`).join('')
+      return d.balance.map((g) => `<div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2.5">
+          <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">${g.bank === '未分配' ? '💰' : acctIcon(g.bank)} ${esc(g.bank)}</span><span class="font-mono font-bold text-sm ${g.total < 0 ? 'text-rose-300' : 'text-white'}">${fmt(g.total)}</span></div>
+          <div class="mt-1.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between gap-2 text-xs"><span class="text-slate-300 truncate">${esc(i.item)}${i.man ? ' <span class="text-[9px] text-amber-300">含初始金額</span>' : ''}</span><span class="font-mono shrink-0 ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(i.v)}</span></div>`).join('')}</div></div>`).join('')
         || '<div class="text-xs text-slate-500 py-3 text-center">還沒有餘額，記下分配、花費或收入後會自動算出來</div>';
     }
     function initialRecordsHtml() {
@@ -845,34 +845,25 @@
           ? `<div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 divide-y divide-slate-800/70">${manual.map((r) => recRow(Object.assign({}, r, { item: r.account + '・' + r.item }), false)).join('')}</div>`
           : '<div class="text-xs text-slate-500 py-2">這個月還沒有填初始金額。需要時按上面的「修正餘額(防呆帳)」。</div>');
     }
-    function typeGroupsHtml(type, d, detail) {
+    function typeGroupsHtml(type, d) {
       const meta = TYPE_META[type];
       const ym = ymOfCi(selCi);
       const list = S.records.filter((r) => r.type === type && r.ym === ym);
       const accNames = [...new Set([...S.accounts.map((a) => a.name).filter((n) => list.some((r) => r.account === n)), ...list.map((r) => r.account)])];
+      const line = (name, v) => `<div class="flex justify-between gap-2 text-xs"><span class="text-slate-300 truncate">${esc(name)}</span><span class="font-mono text-slate-100 shrink-0">${fmt(v)}</span></div>`;
+      const box = (head, sub, rows) => `<div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2.5"><div class="flex items-center justify-between"><span class="text-sm font-bold text-white">${head}</span><span class="font-mono font-bold ${meta.color} text-sm">${fmt(sub)}</span></div><div class="mt-1.5 space-y-1">${rows}</div></div>`;
       let body = '';
       if (type === 'spent') {
         d.spent.filter((g) => g.cash).forEach((g) => {
-          body += detail
-            ? `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
-              <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(g.bank)} ${esc(g.bank)} <span class="text-[10px] font-normal text-slate-500">（分配的現金，領出視為全部花掉）</span></span><span class="font-mono font-bold text-amber-300 text-sm">${fmt(g.total)}</span></summary>
-              <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}</span><span class="font-mono text-slate-100">${fmt(i.v)}</span></div>`).join('')}</div></details>`
-            : g.items.map((i) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(i.item)}</span><span class="font-mono text-slate-100 shrink-0">${fmt(i.v)}</span></div>`).join('');
+          body += box(`${acctIcon(g.bank)} ${esc(g.bank)} <span class="text-[10px] font-normal text-slate-500">現金分配，視為全部花掉</span>`, g.total, g.items.map((i) => line(i.item, i.v)).join(''));
         });
       }
       accNames.forEach((n) => {
+        if (type === 'spent' && isCashName(n)) return; // 已含在現金分配中，不重複顯示
         const recs = list.filter((r) => r.account === n).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        const cashSpent = type === 'spent' && isCashName(n);
-        const sub = cashSpent ? 0 : recs.reduce((s, r) => s + Number(r.amount || 0), 0);
-        if (detail) {
-          body += `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
-            <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(n)} ${esc(n)}${cashSpent ? ' <span class="text-[10px] font-normal text-slate-500">（已含在現金分配中，不重複計算）</span>' : ''}</span><span class="font-mono font-bold ${meta.color} text-sm">${fmt(sub)}</span></summary>
-            <div class="px-3 pb-2.5 divide-y divide-slate-800/70">${recs.map((r) => recRow(r, cashSpent)).join('')}</div></details>`;
-        } else {
-          if (!cashSpent) body += recs.map((r) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(r.item)}</span><span class="font-mono text-slate-100 shrink-0">${fmt(r.amount)}</span></div>`).join('');
-        }
+        body += box(`${acctIcon(n)} ${esc(n)}`, recs.reduce((s, r) => s + Number(r.amount || 0), 0), recs.map((r) => line(r.item, r.amount)).join(''));
       });
-      return body || `<div class="text-xs text-slate-500 py-3 text-center">${detail ? '還沒有紀錄，按「＋ 新增」' : '還沒有紀錄'}</div>`;
+      return body || '<div class="text-xs text-slate-500 py-3 text-center">還沒有紀錄</div>';
     }
 
     // 首頁的卡片：只顯示各帳戶小計，整張卡片點進去才是明細
@@ -881,9 +872,7 @@
       const total = typeTotal(type, d);
       const isBal = type === 'balance';
       const prevHas = S.records.some((r) => r.type === 'budget' && r.ym === ymOfCi(selCi - 1));
-      const bankLines = isBal
-        ? d.balance.map((g) => g.items.map((i) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(i.item)}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'} shrink-0">${fmt(i.v)}</span></div>`).join('')).join('') || '<div class="text-xs text-slate-500 py-2 text-center">記下分配、花費或收入後會自動算出來</div>'
-        : typeGroupsHtml(type, d, false);
+      const bankLines = isBal ? balanceGroupsHtml(d) : typeGroupsHtml(type, d);
       const buttons = isBal
         ? `<button type="button" onclick="event.stopPropagation(); openRec('balance')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>修正餘額(防呆帳)</button>`
         : (type === 'budget' && prevHas ? `<button type="button" onclick="event.stopPropagation(); copyPrevBudget()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold">複製上月</button>` : '') +
@@ -891,10 +880,10 @@
       return `
         <div id="sec-${type}" onclick="openTd('${type}')" style="scroll-margin-top:84px" class="glass-card rounded-2xl p-4 space-y-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color} shrink-0"></i><span>${isBal ? '餘額（自動計算）' : meta.label}</span><span class="font-mono text-xs ${total < 0 ? 'text-rose-300' : meta.color}">${fmt(total)}</span></h3>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color} shrink-0"></i><span>${isBal ? '餘額' : meta.label}</span><span class="font-mono text-xs ${total < 0 ? 'text-rose-300' : meta.color}">${fmt(total)}</span></h3>
             <div class="flex items-center gap-1.5 shrink-0">${buttons}</div>
           </div>
-          <div class="divide-y divide-slate-800/70">${bankLines}</div>
+          <div class="space-y-2">${bankLines}</div>
         </div>`;
     }
 
@@ -908,21 +897,52 @@
       tdType = null;
       const m = $('td-modal'); m.classList.add('hidden'); m.classList.remove('flex');
     }
+    const pad = (n) => String(n).padStart(2, '0');
+    function fmtTs(ms) {
+      if (!ms) return '';
+      const d = new Date(ms);
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function logRow(r, showType) {
+      const meta = TYPE_META[r.type];
+      const when = r.createdAt ? '新增於 ' + fmtTs(r.createdAt) : '（舊紀錄，沒有新增時間）';
+      const cashSpent = r.type === 'spent' && isCashName(r.account);
+      const sign = r.type === 'spent' ? '-' : '';
+      return `<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 flex items-start justify-between gap-2 ${cashSpent ? 'opacity-60' : ''}">
+        <div class="min-w-0 space-y-0.5">
+          <div class="text-[10px] text-sky-300">🕒 ${when}</div>
+          <div class="text-sm text-white truncate">${showType ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 ${meta.color} mr-1">${meta.label}</span>` : ''}${esc(r.item)}${r.tpl ? ' <span class="text-[9px] text-sky-300">固定</span>' : ''}</div>
+          <div class="text-[11px] text-slate-400 truncate">${acctIcon(r.account)} ${esc(r.account)}　${r.date ? esc(r.date.replace(/-/g, '/')) : esc(r.ym.replace('-', '/'))}${r.note ? '　' + esc(r.note) : ''}${cashSpent ? '　（已含在現金分配中，不重複計算）' : ''}</div>
+        </div>
+        <div class="flex flex-col items-end gap-1.5 shrink-0">
+          <span class="font-mono text-sm text-slate-100">${sign}${fmt(r.amount)}</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="openRec('${r.type}', '${r.id}')" title="修改" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+            <button type="button" onclick="deleteRec('${r.id}')" title="刪除" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 hover:text-rose-300"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+          </div>
+        </div>
+      </div>`;
+    }
     function renderTd() {
       if (!tdType) return;
       const type = tdType, meta = TYPE_META[type], d = monthData(selCi);
       const col = model.cols.find((c) => c.ci === selCi);
+      const ym = ymOfCi(selCi);
       const total = typeTotal(type, d);
-      $('td-title').innerHTML = `${type === 'balance' ? '餘額（自動計算）' : meta.label}明細　<span class="font-mono ${total < 0 ? 'text-rose-300' : meta.color}">${fmt(total)}</span>`;
-      $('td-sub').textContent = col ? `${col.uy} 年 ${col.um} 月` : '';
+      $('td-title').innerHTML = `${meta.label}明細　<span class="font-mono ${total < 0 ? 'text-rose-300' : meta.color}">${fmt(total)}</span>`;
+      $('td-sub').textContent = (col ? `${col.uy} 年 ${col.um} 月・` : '') + '依新增時間排列，最新的在最上面';
+      // 餘額是自動算出來的，沒有自己的紀錄：列出這個月所有會影響餘額的紀錄
+      const recs = (type === 'balance' ? S.records.filter((r) => r.ym === ym) : S.records.filter((r) => r.type === type && r.ym === ym))
+        .slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if (type === 'balance') {
         $('td-actions').innerHTML = `<button type="button" onclick="openRec('balance')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold flex items-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>修正餘額(防呆帳)</button>`;
-        $('td-list').innerHTML = `<div class="text-[10px] text-slate-500 leading-relaxed">各項餘額 ＝ 上月餘額（或你填的初始金額）＋ 本月分配 − 已花費（含今天以前）。「未分配」＝ 收入 − 分配 ＋ 小確幸收入，每月累加。現金分配視為已花掉，不計餘額。</div>` + balanceGroupsHtml(d) + initialRecordsHtml();
+        $('td-list').innerHTML = `<div class="text-[10px] text-slate-500 leading-relaxed">餘額是自動算出來的：上月餘額（或初始金額）＋ 本月分配 − 已花費（含今天以前）；「未分配」＝ 收入 − 分配 ＋ 小確幸收入。下面是這個月所有紀錄。</div>` +
+          (recs.length ? recs.map((r) => logRow(r, true)).join('') : '<div class="text-xs text-slate-500 py-6 text-center">這個月還沒有任何紀錄</div>');
       } else {
         const prevHas = S.records.some((r) => r.type === 'budget' && r.ym === ymOfCi(selCi - 1));
         $('td-actions').innerHTML = `<button type="button" onclick="openRec('${type}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增${meta.label}</button>` +
           (type === 'budget' && prevHas ? `<button type="button" onclick="copyPrevBudget()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold">複製上月</button>` : '');
-        $('td-list').innerHTML = `<div class="text-[10px] text-slate-500">${meta.hint}</div>` + typeGroupsHtml(type, d, true);
+        $('td-list').innerHTML = recs.length ? recs.map((r) => logRow(r, false)).join('') : '<div class="text-xs text-slate-500 py-6 text-center">這個月還沒有紀錄，按上面的「＋ 新增」</div>';
       }
       lucide.createIcons();
     }
