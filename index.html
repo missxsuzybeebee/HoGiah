@@ -30,13 +30,16 @@
   </script>
 
   <style>
-    html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    html, body { max-width: 100%; overscroll-behavior-x: none; }
+    body { overflow-x: clip; }
+    nav.fixed { -webkit-transform: translateZ(0); transform: translateZ(0); }
+    #rec-modal > .glass-card, #settings-modal > .glass-card, #spent-detail-modal > .glass-card, #ledger-modal > .glass-card, #done-modal > .glass-card { max-height: 88vh !important; max-height: 88dvh !important; }
     main, header > div { min-width: 0; }
     main > section { max-width: 100%; }
     body {
       background-color: #070B14; color: #F1F5F9;
       font-family: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", sans-serif;
-      -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #070B14; }
@@ -574,7 +577,7 @@
       budget: { label: '分配', icon: 'landmark', color: 'text-sky-300', hint: '預存到各銀行／現金的預算' },
       spent: { label: '花費', icon: 'receipt', color: 'text-amber-300', hint: '實際花掉的錢' },
       extra: { label: '小確幸', icon: 'sparkles', color: 'text-cyan-300', hint: '額外收入' },
-      balance: { label: '餘額', icon: 'piggy-bank', color: 'text-white', hint: '各項目目前的餘額' }
+      balance: { label: '餘額', icon: 'piggy-bank', color: 'text-white', hint: '手動校正：直接指定這個項目的餘額（期初金額、對帳用），之後的月份會從這個金額往下算' }
     };
     const TYPES = ['income', 'budget', 'spent', 'extra', 'balance'];
     const isCashName = (n) => S.accounts.some((a) => a.kind === 'cash' && a.name === n) || /現金/.test(n || '');
@@ -585,6 +588,61 @@
 
     let model = { cols: [], rows: [] };
     let selCi = null;
+
+    // 餘額自動計算：每個項目的餘額 ＝ 上月餘額 ＋ 本月分配 − 已花費（含今天以前）；
+    // 「未分配」＝ 上月未分配 ＋（本月收入 − 本月分配）＋ 小確幸收入。手動校正的餘額會取代自動算出的數字。
+    function computeBalanceRows(hi) {
+      const today = todayStr(), nowYm = today.slice(0, 7);
+      const items = {};
+      const ensure = (r) => items[r.account + '|' + r.item] || (items[r.account + '|' + r.item] = { account: r.account, item: r.item, alloc: {}, spent: {}, manual: {} });
+      const inc = {}, bud = {}, ext = {};
+      const add = (o, ci, a) => { o[ci] = (o[ci] || 0) + a; };
+      S.records.forEach((r) => {
+        const ci = ciFromYm(r.ym); if (!Number.isFinite(ci)) return;
+        const a = Number(r.amount || 0);
+        if (r.type === 'income') add(inc, ci, a);
+        else if (r.type === 'extra') add(ext, ci, a);
+        else if (r.type === 'budget') { add(bud, ci, a); if (!isCashName(r.account)) add(ensure(r).alloc, ci, a); }
+        else if (r.type === 'spent') {
+          if (isCashName(r.account)) return;
+          const counted = r.date ? r.date <= today : r.ym <= nowYm;
+          if (counted) add(ensure(r).spent, ci, a);
+        } else if (r.type === 'balance') { if (!isCashName(r.account)) add(ensure(r).manual, ci, a); }
+      });
+      const rows = [];
+      Object.values(items).forEach((it) => {
+        const cis = [...Object.keys(it.alloc), ...Object.keys(it.spent), ...Object.keys(it.manual)].map(Number);
+        if (!cis.length) return;
+        let bal = 0; const vals = {};
+        for (let ci = Math.min(...cis); ci <= hi; ci++) {
+          if (it.manual[ci] !== undefined) bal = it.manual[ci];
+          else bal += (it.alloc[ci] || 0) - (it.spent[ci] || 0);
+          vals[ci] = bal;
+        }
+        rows.push({ section: 'balance', bank: it.account, item: it.item, vals, man: it.manual });
+      });
+      const starts = [...Object.keys(inc), ...Object.keys(bud), ...Object.keys(ext)].map(Number);
+      if (starts.length) {
+        let pool = 0; const vals = {};
+        for (let ci = Math.min(...starts); ci <= hi; ci++) { pool += (inc[ci] || 0) - (bud[ci] || 0) + (ext[ci] || 0); vals[ci] = pool; }
+        rows.push({ section: 'balance', bank: '未分配', item: '收入餘額（含小確幸）', vals, man: {} });
+      }
+      return rows;
+    }
+    // 本月「薪資＋獎金」夠不夠支付「分配」
+    function budgetCheck(ci) {
+      const ym = ymOfCi(ci);
+      const sum = (f) => S.records.filter(f).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const sal = sum((r) => r.type === 'income' && r.ym === ym && /薪資|獎金/.test(r.item));
+      const bud = sum((r) => r.type === 'budget' && r.ym === ym);
+      return { sal, bud, short: bud - sal };
+    }
+    function warnBanner() {
+      const b = budgetCheck(selCi);
+      if (!(b.bud > 0 && b.sal < b.bud)) return '';
+      const msg = b.sal === 0 ? `本月還沒有記錄薪資或獎金，但已經分配了 ${fmt(b.bud)}` : `本月薪資＋獎金 ${fmt(b.sal)}，不足以支付分配的 ${fmt(b.bud)}（差 ${fmt(b.short)}）`;
+      return `<div class="col-span-2 sm:col-span-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-100 text-xs p-3 leading-relaxed">⚠️ ${msg}，請檢查分配預算。</div>`;
+    }
 
     function rebuildModel() {
       if (selCi === null) selCi = nowCi();
@@ -600,11 +658,12 @@
       const rows = [];
       S.records.forEach((r) => {
         const ci = ciFromYm(r.ym);
-        if (!Number.isFinite(ci)) return;
+        if (!Number.isFinite(ci) || r.type === 'balance') return;
         const key = `${r.type}|${r.account}|${r.item}`;
         if (!map[key]) { map[key] = { section: r.type, bank: r.account || '', item: r.item, vals: {} }; rows.push(map[key]); }
         map[key].vals[ci] = (map[key].vals[ci] || 0) + Number(r.amount || 0);
       });
+      rows.push(...computeBalanceRows(hi));
       model = { cols, rows };
       $('nav-sheet').href = `https://docs.google.com/spreadsheets/d/${S.settings.sheetId}/edit`;
     }
@@ -709,7 +768,7 @@
         if (v === undefined || v === null) return;
         const k = r.bank || '其他';
         if (!map[k]) { map[k] = { bank: k, items: [], total: 0 }; order.push(map[k]); }
-        map[k].items.push({ item: r.item, v });
+        map[k].items.push({ item: r.item, v, man: !!(r.man && r.man[ci] !== undefined) });
         map[k].total += v;
       });
       return order;
@@ -749,7 +808,29 @@
         </div>`;
     }
 
+    function balanceSection(d) {
+      const meta = TYPE_META.balance;
+      const ym = ymOfCi(selCi);
+      const total = sumTotals(d.balance);
+      const manual = S.records.filter((r) => r.type === 'balance' && r.ym === ym);
+      const groups = d.balance.map((g) => `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
+          <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${g.bank === '未分配' ? '💰' : acctIcon(g.bank)} ${esc(g.bank)}</span><span class="font-mono font-bold text-sm ${g.total < 0 ? 'text-rose-300' : 'text-white'}">${fmt(g.total)}</span></summary>
+          <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}${i.man ? ' <span class="text-[9px] text-amber-300">手動校正</span>' : ''}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(i.v)}</span></div>`).join('')}</div></details>`).join('')
+        || '<div class="text-xs text-slate-500 py-3 text-center">還沒有餘額，記下分配、花費或收入後會自動算出來</div>';
+      const manualHtml = manual.length ? `<div class="text-[11px] text-slate-400 pt-1">手動校正紀錄（取代自動算出的數字）</div><div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 divide-y divide-slate-800/70">${manual.map((r) => recRow(Object.assign({}, r, { item: r.account + '・' + r.item }), false)).join('')}</div>` : '';
+      return `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color} shrink-0"></i><span>餘額（自動計算）</span><span class="font-mono text-xs ${meta.color}">${fmt(total)}</span></h3>
+            <button type="button" onclick="openRec('balance')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 shrink-0"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>手動校正</button>
+          </div>
+          <div class="text-[10px] text-slate-500 -mt-1 leading-relaxed">各項餘額 ＝ 上月餘額 ＋ 本月分配 − 已花費（含今天以前）。「未分配」＝ 收入 − 分配 ＋ 小確幸收入，每月累加。現金分配視為已花掉，不計餘額。</div>
+          ${groups}${manualHtml}
+        </div>`;
+    }
+
     function recSection(type, d) {
+      if (type === 'balance') return balanceSection(d);
       const meta = TYPE_META[type];
       const ym = ymOfCi(selCi);
       const list = S.records.filter((r) => r.type === type && r.ym === ym);
@@ -802,13 +883,13 @@
       const extraTotal = sumTotals(d.extra);
       const balanceTotal = sumTotals(d.balance);
       const tile = (label, val, color) => `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">${label}</div><div class="text-base font-mono font-bold ${color} mt-1">${fmt(val)}</div></div>`;
-      $('kpi-grid').innerHTML =
+      $('kpi-grid').innerHTML = warnBanner() +
         tile('本月收入', incomeTotal, 'text-emerald-300') +
         tile('分配合計', budgetTotal, 'text-sky-300') +
         tile('花費合計（含現金）', spentTotal, 'text-amber-300') +
         tile('小確幸收入合計', extraTotal, 'text-cyan-300') +
         tile('預算剩餘（收入−分配）', incomeTotal - budgetTotal, incomeTotal - budgetTotal < 0 ? 'text-rose-300' : 'text-slate-100') +
-        tile('各項餘額合計', balanceTotal, 'text-white');
+        tile('各項餘額合計（含未分配）', balanceTotal, balanceTotal < 0 ? 'text-rose-300' : 'text-white');
       renderCalendar(col);
       $('u-sections').innerHTML = TYPES.map((t) => recSection(t, d)).join('');
       lucide.createIcons();
@@ -905,7 +986,9 @@
       }
       selCi = ciFromYm(ym);
       save(); rebuildModel(); closeRec(); renderAll();
-      toast(wantRec ? '已儲存，之後每個月會自動帶入' : '已儲存');
+      const bc = budgetCheck(ciFromYm(ym));
+      if ((recType === 'budget' || recType === 'income') && bc.bud > 0 && bc.sal < bc.bud) toast('⚠️ 薪資＋獎金不夠支付分配（差 ' + fmt(bc.short) + '），請檢查分配預算');
+      else toast(wantRec ? '已儲存，之後每個月會自動帶入' : '已儲存');
     }
     function deleteRec(id) {
       if (!id) return;
