@@ -577,7 +577,7 @@
       budget: { label: '分配', icon: 'landmark', color: 'text-sky-300', hint: '預存到各銀行／現金的預算' },
       spent: { label: '花費', icon: 'receipt', color: 'text-amber-300', hint: '實際花掉的錢' },
       extra: { label: '小確幸', icon: 'sparkles', color: 'text-cyan-300', hint: '額外收入' },
-      balance: { label: '餘額', icon: 'piggy-bank', color: 'text-white', hint: '手動校正：直接指定這個項目的餘額（期初金額、對帳用），之後的月份會從這個金額往下算' }
+      balance: { label: '餘額', icon: 'piggy-bank', color: 'text-white', hint: '期初金額：填這個項目在該月分配之前的餘額，系統會再加上當月分配、扣掉花費' }
     };
     const TYPES = ['income', 'budget', 'spent', 'extra', 'balance'];
     const isCashName = (n) => S.accounts.some((a) => a.kind === 'cash' && a.name === n) || /現金/.test(n || '');
@@ -615,8 +615,9 @@
         if (!cis.length) return;
         let bal = 0; const vals = {};
         for (let ci = Math.min(...cis); ci <= hi; ci++) {
+          // 手動填的是「期初金額」（這個月分配之前的餘額），再加上本月分配、扣掉已花費
           if (it.manual[ci] !== undefined) bal = it.manual[ci];
-          else bal += (it.alloc[ci] || 0) - (it.spent[ci] || 0);
+          bal += (it.alloc[ci] || 0) - (it.spent[ci] || 0);
           vals[ci] = bal;
         }
         rows.push({ section: 'balance', bank: it.account, item: it.item, vals, man: it.manual });
@@ -815,16 +816,16 @@
       const manual = S.records.filter((r) => r.type === 'balance' && r.ym === ym);
       const groups = d.balance.map((g) => `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
           <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${g.bank === '未分配' ? '💰' : acctIcon(g.bank)} ${esc(g.bank)}</span><span class="font-mono font-bold text-sm ${g.total < 0 ? 'text-rose-300' : 'text-white'}">${fmt(g.total)}</span></summary>
-          <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}${i.man ? ' <span class="text-[9px] text-amber-300">手動校正</span>' : ''}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(i.v)}</span></div>`).join('')}</div></details>`).join('')
+          <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}${i.man ? ' <span class="text-[9px] text-amber-300">含期初金額</span>' : ''}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(i.v)}</span></div>`).join('')}</div></details>`).join('')
         || '<div class="text-xs text-slate-500 py-3 text-center">還沒有餘額，記下分配、花費或收入後會自動算出來</div>';
-      const manualHtml = manual.length ? `<div class="text-[11px] text-slate-400 pt-1">手動校正紀錄（取代自動算出的數字）</div><div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 divide-y divide-slate-800/70">${manual.map((r) => recRow(Object.assign({}, r, { item: r.account + '・' + r.item }), false)).join('')}</div>` : '';
+      const manualHtml = manual.length ? `<div class="text-[11px] text-slate-400 pt-1">期初金額紀錄（再加上本月分配、扣掉花費）</div><div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3 divide-y divide-slate-800/70">${manual.map((r) => recRow(Object.assign({}, r, { item: r.account + '・' + r.item }), false)).join('')}</div>` : '';
       return `
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-white flex items-center gap-2 min-w-0"><i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color} shrink-0"></i><span>餘額（自動計算）</span><span class="font-mono text-xs ${meta.color}">${fmt(total)}</span></h3>
-            <button type="button" onclick="openRec('balance')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 shrink-0"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>手動校正</button>
+            <button type="button" onclick="openRec('balance')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 shrink-0"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>期初金額</button>
           </div>
-          <div class="text-[10px] text-slate-500 -mt-1 leading-relaxed">各項餘額 ＝ 上月餘額 ＋ 本月分配 − 已花費（含今天以前）。「未分配」＝ 收入 − 分配 ＋ 小確幸收入，每月累加。現金分配視為已花掉，不計餘額。</div>
+          <div class="text-[10px] text-slate-500 -mt-1 leading-relaxed">各項餘額 ＝ 上月餘額（或你填的期初金額）＋ 本月分配 − 已花費（含今天以前）。「未分配」＝ 收入 − 分配 ＋ 小確幸收入，每月累加。現金分配視為已花掉，不計餘額。</div>
           ${groups}${manualHtml}
         </div>`;
     }
