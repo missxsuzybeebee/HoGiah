@@ -473,6 +473,16 @@
       'Bankee': ['旅行', '儲蓄'],
       'New bank': ['旅行']
     };
+    // 「收入」類型的項目標籤：富邦＝薪資、獎金、利息、股票；元大＝利息、股票；其他銀行＝利息
+    const INCOME_PRESETS = {
+      '富邦': ['薪資', '獎金', '利息', '股票'],
+      '元大': ['利息', '股票'],
+      '台新': ['利息'],
+      '遠東': ['利息'],
+      '中信': ['利息'],
+      'Bankee': ['利息'],
+      'New bank': ['利息']
+    };
     function defaultAccounts() {
       return DEFAULT_ACCOUNT_DEFS.map(([name, kind], i) => ({ id: i === 0 ? 'acc_cash' : 'acc_' + name.replace(/\s+/g, '_'), name, kind }));
     }
@@ -823,11 +833,14 @@
       if (!hasDate(t) && $('rec-date').value) $('rec-month').value = $('rec-date').value.slice(0, 7);
       const items = [...new Set(S.records.filter((r) => r.type === t).map((r) => r.item))];
       $('item-list').innerHTML = items.map((i) => `<option value="${esc(i)}"></option>`).join('');
+      renderRecChips();
     }
     // 項目標籤：UChinn 裡各銀行常用的項目 + 你自己用過的
     function itemChips(account) {
-      const used = S.records.filter((r) => r.account === account).map((r) => r.item);
-      return [...new Set([...(PRESET_ITEMS[account] || []), ...used])];
+      const isIncome = recType === 'income';
+      const preset = isIncome ? (INCOME_PRESETS[account] || []) : (PRESET_ITEMS[account] || []);
+      const used = S.records.filter((r) => r.account === account && (isIncome ? r.type === 'income' : r.type !== 'income')).map((r) => r.item);
+      return [...new Set([...preset, ...used])];
     }
     function renderRecChips() {
       const acc = $('rec-account').value;
