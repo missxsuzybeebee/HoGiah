@@ -857,7 +857,7 @@
             ? `<details open class="rounded-xl bg-slate-900/70 border border-slate-800">
               <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(g.bank)} ${esc(g.bank)} <span class="text-[10px] font-normal text-slate-500">（分配的現金，領出視為全部花掉）</span></span><span class="font-mono font-bold text-amber-300 text-sm">${fmt(g.total)}</span></summary>
               <div class="px-3 pb-2.5 space-y-1">${g.items.map((i) => `<div class="flex justify-between text-xs"><span class="text-slate-300">${esc(i.item)}</span><span class="font-mono text-slate-100">${fmt(i.v)}</span></div>`).join('')}</div></details>`
-            : `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300">${acctIcon(g.bank)} ${esc(g.bank)} <span class="text-[10px] text-slate-500">現金分配</span></span><span class="font-mono text-slate-100">${fmt(g.total)}</span></div>`;
+            : g.items.map((i) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(i.item)}</span><span class="font-mono text-slate-100 shrink-0">${fmt(i.v)}</span></div>`).join('');
         });
       }
       accNames.forEach((n) => {
@@ -869,10 +869,10 @@
             <summary class="flex items-center justify-between px-3 py-2.5"><span class="text-sm font-bold text-white">${acctIcon(n)} ${esc(n)}${cashSpent ? ' <span class="text-[10px] font-normal text-slate-500">（已含在現金分配中，不重複計算）</span>' : ''}</span><span class="font-mono font-bold ${meta.color} text-sm">${fmt(sub)}</span></summary>
             <div class="px-3 pb-2.5 divide-y divide-slate-800/70">${recs.map((r) => recRow(r, cashSpent)).join('')}</div></details>`;
         } else {
-          body += `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300">${acctIcon(n)} ${esc(n)} <span class="text-[10px] text-slate-500">${recs.length} 筆</span></span><span class="font-mono ${cashSpent ? 'text-slate-500' : 'text-slate-100'}">${fmt(sub)}</span></div>`;
+          if (!cashSpent) body += recs.map((r) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(r.item)}</span><span class="font-mono text-slate-100 shrink-0">${fmt(r.amount)}</span></div>`).join('');
         }
       });
-      return body || `<div class="text-xs text-slate-500 py-3 text-center">還沒有紀錄，按「＋ 新增」</div>`;
+      return body || `<div class="text-xs text-slate-500 py-3 text-center">${detail ? '還沒有紀錄，按「＋ 新增」' : '還沒有紀錄'}</div>`;
     }
 
     // 首頁的卡片：只顯示各帳戶小計，整張卡片點進去才是明細
@@ -882,7 +882,7 @@
       const isBal = type === 'balance';
       const prevHas = S.records.some((r) => r.type === 'budget' && r.ym === ymOfCi(selCi - 1));
       const bankLines = isBal
-        ? d.balance.map((g) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300">${g.bank === '未分配' ? '💰' : acctIcon(g.bank)} ${esc(g.bank)}</span><span class="font-mono ${g.total < 0 ? 'text-rose-300' : 'text-slate-100'}">${fmt(g.total)}</span></div>`).join('') || '<div class="text-xs text-slate-500 py-2 text-center">記下分配、花費或收入後會自動算出來</div>'
+        ? d.balance.map((g) => g.items.map((i) => `<div class="flex items-center justify-between text-xs py-1"><span class="text-slate-300 truncate">${esc(i.item)}</span><span class="font-mono ${i.v < 0 ? 'text-rose-300' : 'text-slate-100'} shrink-0">${fmt(i.v)}</span></div>`).join('')).join('') || '<div class="text-xs text-slate-500 py-2 text-center">記下分配、花費或收入後會自動算出來</div>'
         : typeGroupsHtml(type, d, false);
       const buttons = isBal
         ? `<button type="button" onclick="event.stopPropagation(); openRec('balance')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>修正餘額(防呆帳)</button>`
@@ -895,7 +895,6 @@
             <div class="flex items-center gap-1.5 shrink-0">${buttons}</div>
           </div>
           <div class="divide-y divide-slate-800/70">${bankLines}</div>
-          <div class="text-[10px] text-sky-300/80 text-right">點一下看明細 ›</div>
         </div>`;
     }
 
